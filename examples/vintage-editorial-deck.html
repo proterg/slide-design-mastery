@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Greenhouse — Stories Worth Telling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700;900&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-cream: #f5f0e8;
+  --bg-dark: #1a1a1a;
+  --text-primary: #1a1a1a;
+  --accent-red: #c4402f;
+  --accent-green: #2d5a27;
+  --text-muted: #8a8070;
+  --rule-color: #1a1a1a;
+  --cream-text: #f5f0e8;
+  --font-display: 'Roboto Condensed', sans-serif;
+  --font-serif: 'Lora', serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-cream);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Progress Bar ── */
+#progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: var(--accent-red);
+  z-index: 1000;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* ── Nav Dots ── */
+#nav-dots {
+  position: fixed;
+  right: clamp(12px, 2vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nav-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+.nav-dot.active {
+  background: var(--accent-red);
+  border-color: var(--accent-red);
+  transform: scale(1.3);
+}
+.nav-dot.on-dark { border-color: rgba(245,240,232,0.4); }
+.nav-dot.on-dark.active { background: var(--cream-text); border-color: var(--cream-text); }
+
+/* ── Slides ── */
+.slide {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.slide-inner {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 60px) clamp(20px, 4vw, 48px);
+}
+
+/* ── Reveal Animations ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.reveal.d1 { transition-delay: 0.1s; }
+.reveal.d2 { transition-delay: 0.2s; }
+.reveal.d3 { transition-delay: 0.3s; }
+.reveal.d4 { transition-delay: 0.4s; }
+.reveal.d5 { transition-delay: 0.5s; }
+.reveal.d6 { transition-delay: 0.6s; }
+.reveal.d7 { transition-delay: 0.7s; }
+.slide.visible .reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* ── Shared Typography ── */
+.masthead {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.thin-rule { border: none; border-top: 1px solid var(--rule-color); margin: clamp(8px,1.5vw,20px) 0; }
+.thin-rule-cream { border: none; border-top: 1px solid rgba(245,240,232,0.25); margin: clamp(8px,1.5vw,20px) 0; }
+.drop-cap::first-letter {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(3rem, 6vw, 5rem);
+  float: left;
+  line-height: 0.8;
+  margin-right: 0.08em;
+  margin-top: 0.05em;
+  color: var(--accent-red);
+}
+.pull-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-primary);
+  position: relative;
+}
+
+/* ── Ornamental SVG Divider ── */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: clamp(10px,2vw,24px) 0;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--text-muted);
+  opacity: 0.4;
+}
+.ornament svg { flex-shrink: 0; }
+
+/* ══════════════════════════════════════
+   SLIDE 1 — TITLE / MASTHEAD
+   ══════════════════════════════════════ */
+.slide-title { background: var(--bg-cream); }
+.slide-title .slide-inner { text-align: center; }
+.s1-vol {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.75rem, 1.5vw, 1rem);
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.s1-masthead {
+  font-size: clamp(4rem, 12vw, 10rem);
+  line-height: 0.92;
+  margin: clamp(8px,1.5vw,16px) 0;
+}
+.s1-tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1rem, 2.2vw, 1.6rem);
+  color: var(--text-muted);
+  margin-top: clamp(4px,1vw,12px);
+}
+.s1-red-rule {
+  width: 60px;
+  height: 3px;
+  background: var(--accent-red);
+  margin: clamp(12px,2vw,24px) auto;
+  border: none;
+}
+.s1-sub {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ══════════════════════════════════════
+   SLIDE 2 — MANIFESTO
+   ══════════════════════════════════════ */
+.slide-manifesto { background: var(--bg-cream); }
+.s2-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1vw, 0.8rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-red);
+  margin-bottom: clamp(8px,1.5vw,16px);
+}
+.s2-headline {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  margin-bottom: clamp(12px,2vw,24px);
+}
+.s2-columns {
+  display: grid;
+  grid-template-columns: 1.2fr 1px 1fr;
+  gap: clamp(16px,3vw,40px);
+  align-items: start;
+}
+.s2-divider { background: var(--rule-color); opacity: 0.2; align-self: stretch; }
+.s2-body {
+  font-family: var(--font-serif);
+  font-size: clamp(0.85rem, 1.3vw, 1.05rem);
+  line-height: 1.75;
+  color: #3a3a3a;
+}
+.s2-pull {
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  line-height: 1.4;
+  padding: clamp(16px,2vw,28px) 0;
+  border-top: 1px solid var(--rule-color);
+  border-bottom: 1px solid var(--rule-color);
+}
+.s2-pull-mark {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  color: var(--accent-red);
+  line-height: 0.5;
+  display: block;
+  margin-bottom: 8px;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 3 — WHAT WE DO
+   ══════════════════════════════════════ */
+.slide-services { background: var(--bg-cream); }
+.s3-header {
+  text-align: center;
+  margin-bottom: clamp(20px,3vw,40px);
+}
+.s3-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1vw, 0.8rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-red);
+}
+.s3-headline {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.s3-cols {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr 1px 1fr;
+  gap: clamp(12px,2.5vw,32px);
+}
+.s3-vr { background: var(--rule-color); opacity: 0.15; }
+.s3-col-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: clamp(6px,1vw,12px);
+}
+.s3-col-num {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  color: var(--accent-red);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.s3-col-body {
+  font-family: var(--font-serif);
+  font-size: clamp(0.8rem, 1.1vw, 0.95rem);
+  line-height: 1.65;
+  color: #4a4a4a;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 4 — CASE STUDIES
+   ══════════════════════════════════════ */
+.slide-cases { background: var(--bg-cream); }
+.s4-header { text-align: center; margin-bottom: clamp(16px,2.5vw,32px); }
+.s4-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1vw, 0.8rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-red);
+}
+.s4-headline {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2rem, 5vw, 4rem);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.s4-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(16px,3vw,36px);
+}
+.s4-card { border: 1px solid rgba(26,26,26,0.12); overflow: hidden; background: #fff; }
+.s4-img {
+  width: 100%;
+  height: clamp(120px,18vh,220px);
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.1);
+  display: block;
+}
+.s4-card-body { padding: clamp(12px,2vw,24px); }
+.s4-card-headline {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  text-transform: uppercase;
+  color: var(--accent-red);
+  margin-bottom: 4px;
+}
+.s4-byline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.7rem, 1vw, 0.85rem);
+  color: var(--text-muted);
+  margin-bottom: clamp(8px,1vw,12px);
+}
+.s4-stat {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  color: var(--accent-green);
+  line-height: 1;
+}
+.s4-stat-label {
+  font-family: var(--font-serif);
+  font-size: clamp(0.7rem, 1vw, 0.8rem);
+  color: var(--text-muted);
+}
+
+/* ══════════════════════════════════════
+   SLIDE 5 — BY THE NUMBERS (DARK)
+   ══════════════════════════════════════ */
+.slide-numbers { background: var(--bg-dark); color: var(--cream-text); }
+.s5-header { text-align: center; margin-bottom: clamp(20px,3vw,40px); }
+.s5-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1vw, 0.8rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-red);
+}
+.s5-headline {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.s5-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(20px,3vw,40px) clamp(24px,4vw,60px);
+}
+.s5-num {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  line-height: 1;
+  color: var(--cream-text);
+}
+.s5-num-label {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.8rem, 1.2vw, 1rem);
+  color: rgba(245,240,232,0.55);
+  margin-top: 4px;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 6 — PROCESS
+   ══════════════════════════════════════ */
+.slide-process { background: var(--bg-cream); }
+.s6-header { text-align: center; margin-bottom: clamp(16px,2.5vw,32px); }
+.s6-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1vw, 0.8rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-red);
+}
+.s6-headline {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.s6-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.s6-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(12px,2vw,28px);
+  align-items: center;
+  padding: clamp(12px,1.5vw,20px) 0;
+}
+.s6-chapter {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  color: var(--accent-red);
+  opacity: 0.35;
+  line-height: 1;
+  width: clamp(50px,6vw,80px);
+  text-align: center;
+}
+.s6-step-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.s6-step-body {
+  font-family: var(--font-serif);
+  font-size: clamp(0.8rem, 1.1vw, 0.95rem);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.s6-ornament {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.s6-ornament::before, .s6-ornament::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--text-muted);
+  opacity: 0.25;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 7 — TEAM
+   ══════════════════════════════════════ */
+.slide-team { background: var(--bg-cream); }
+.s7-header { text-align: center; margin-bottom: clamp(16px,2.5vw,36px); }
+.s7-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1vw, 0.8rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-red);
+}
+.s7-headline {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.s7-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px,3vw,40px);
+  text-align: center;
+}
+.s7-avatar {
+  width: clamp(70px,10vw,110px);
+  height: clamp(70px,10vw,110px);
+  border-radius: 50%;
+  background: var(--bg-dark);
+  color: var(--cream-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.2rem, 2.5vw, 2rem);
+  letter-spacing: 0.05em;
+  margin: 0 auto clamp(8px,1.5vw,16px);
+}
+.s7-name {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  text-transform: uppercase;
+}
+.s7-title-role {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.75rem, 1.1vw, 0.9rem);
+  color: var(--accent-red);
+  margin-bottom: 6px;
+}
+.s7-bio {
+  font-family: var(--font-serif);
+  font-size: clamp(0.75rem, 1vw, 0.85rem);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 8 — CLIENTS
+   ══════════════════════════════════════ */
+.slide-clients { background: var(--bg-cream); }
+.s8-header { text-align: center; margin-bottom: clamp(20px,3vw,40px); }
+.s8-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1vw, 0.8rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-red);
+}
+.s8-headline {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.s8-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px,3vw,36px);
+  max-width: 700px;
+  margin: 0 auto;
+}
+.s8-seal {
+  width: clamp(80px,12vw,130px);
+  height: clamp(80px,12vw,130px);
+  border-radius: 50%;
+  border: 2px solid var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  transition: border-color 0.3s ease;
+}
+.s8-seal:hover { border-color: var(--accent-red); }
+.s8-mono {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+.s8-client-name {
+  font-family: var(--font-serif);
+  font-size: clamp(0.5rem, 0.8vw, 0.65rem);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 2px;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 9 — TESTIMONIAL
+   ══════════════════════════════════════ */
+.slide-testimonial { background: var(--bg-cream); }
+.slide-testimonial .slide-inner {
+  text-align: center;
+  max-width: 850px;
+}
+.s9-mark {
+  font-family: var(--font-serif);
+  font-size: clamp(4rem, 10vw, 8rem);
+  color: var(--accent-red);
+  line-height: 0.5;
+  display: block;
+  margin-bottom: clamp(12px,2vw,24px);
+}
+.s9-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.2rem, 2.8vw, 2rem);
+  line-height: 1.5;
+  color: var(--text-primary);
+  margin-bottom: clamp(16px,2.5vw,32px);
+}
+.s9-rule { width: 60px; margin: 0 auto clamp(12px,2vw,20px); }
+.s9-author {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(0.85rem, 1.3vw, 1.1rem);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-green);
+}
+.s9-author-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.75rem, 1vw, 0.85rem);
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 10 — CLOSING (DARK)
+   ══════════════════════════════════════ */
+.slide-closing { background: var(--bg-dark); color: var(--cream-text); }
+.slide-closing .slide-inner { text-align: center; }
+.s10-masthead {
+  font-size: clamp(3.5rem, 10vw, 9rem);
+  line-height: 0.92;
+  margin-bottom: clamp(8px,1.5vw,16px);
+}
+.s10-red-rule {
+  width: 80px;
+  height: 3px;
+  background: var(--accent-red);
+  margin: clamp(12px,2vw,24px) auto;
+  border: none;
+}
+.s10-tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.1rem, 2.5vw, 1.8rem);
+  color: rgba(245,240,232,0.75);
+  margin-bottom: clamp(8px,1.5vw,16px);
+}
+.s10-email {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(0.8rem, 1.3vw, 1rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-red);
+  text-decoration: none;
+}
+.s10-email:hover { text-decoration: underline; }
+.s10-cta {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.75rem, 1vw, 0.85rem);
+  color: rgba(245,240,232,0.4);
+  margin-top: clamp(16px,2vw,28px);
+}
+
+/* ══════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   ══════════════════════════════════════ */
+@media (max-width: 900px) {
+  .s2-columns { grid-template-columns: 1fr; gap: clamp(12px,2vw,20px); }
+  .s2-divider { display: none; }
+  .s4-grid { grid-template-columns: 1fr; }
+  .s3-cols { grid-template-columns: 1fr; gap: clamp(16px,2vw,24px); }
+  .s3-vr { display: none; }
+}
+@media (max-width: 600px) {
+  .s5-grid { grid-template-columns: 1fr 1fr; gap: clamp(16px,2.5vw,24px); }
+  .s7-grid { grid-template-columns: 1fr; gap: clamp(12px,2vw,20px); }
+  .s8-grid { grid-template-columns: repeat(3, 1fr); gap: clamp(10px,2vw,20px); }
+  #nav-dots { right: 8px; gap: 8px; }
+  .nav-dot { width: 7px; height: 7px; }
+}
+@media (max-height: 700px) {
+  .slide-inner { padding: clamp(14px,2.5vh,32px) clamp(20px,4vw,48px); }
+  .s1-masthead { font-size: clamp(3rem, 10vw, 7rem); }
+  .s2-headline { font-size: clamp(1.8rem, 4.5vw, 3.2rem); }
+  .s2-pull { font-size: clamp(1rem, 2vw, 1.4rem); }
+}
+@media (max-height: 600px) {
+  .s4-img { height: clamp(60px,10vh,120px); }
+  .s5-num { font-size: clamp(2rem, 5vw, 3.5rem); }
+  .s6-chapter { font-size: clamp(1.8rem, 3.5vw, 2.8rem); }
+}
+@media (max-height: 500px) {
+  .s1-masthead { font-size: clamp(2.5rem, 8vw, 5rem); }
+  .s7-avatar { width: 50px; height: 50px; font-size: 0.9rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<nav id="nav-dots" aria-label="Slide navigation"></nav>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 1 — TITLE / MASTHEAD
+     ══════════════════════════════════════════════ -->
+<section class="slide slide-title" data-slide="0" data-theme="light">
+  <div class="slide-inner">
+    <p class="s1-vol reveal">A creative agency for the discerning brand</p>
+    <hr class="thin-rule reveal d1">
+    <h1 class="masthead s1-masthead reveal d2">THE<br>GREENHOUSE</h1>
+    <hr class="thin-rule reveal d3">
+    <div class="s1-red-rule reveal d4"></div>
+    <p class="s1-tagline reveal d5">Stories Worth Telling</p>
+    <p class="s1-sub reveal d6">Vol. 7 &mdash; Issue 3 &mdash; 2026</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 2 — MANIFESTO
+     ══════════════════════════════════════════════ -->
+<section class="slide slide-manifesto" data-slide="1" data-theme="light">
+  <div class="slide-inner">
+    <p class="s2-label reveal">Our Manifesto</p>
+    <h2 class="s2-headline reveal d1">Every Brand Has a Story.<br>Most Tell It Wrong.</h2>
+    <hr class="thin-rule reveal d2">
+    <div class="s2-columns">
+      <div class="reveal d3">
+        <p class="s2-body drop-cap">We believe in the radical notion that brands are made of words as much as pixels. In a world drowning in content, clarity is the rarest luxury. The Greenhouse was founded on a single conviction: that a well-told story is the most powerful asset a brand can own. We don't do templated thinking. We excavate the truth buried under corporate jargon and give it a voice that resonates.</p>
+      </div>
+      <div class="s2-divider"></div>
+      <div class="reveal d4">
+        <div class="s2-pull">
+          <span class="s2-pull-mark">&ldquo;</span>
+          <span class="pull-quote">A brand without a story is just a logo waiting to be forgotten.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 3 — WHAT WE DO
+     ══════════════════════════════════════════════ -->
+<section class="slide slide-services" data-slide="2" data-theme="light">
+  <div class="slide-inner">
+    <div class="s3-header">
+      <p class="s3-label reveal">What We Do</p>
+      <h2 class="s3-headline reveal d1">Three Columns<br>of Craft</h2>
+      <hr class="thin-rule reveal d2" style="max-width:200px;margin-left:auto;margin-right:auto;">
+    </div>
+    <div class="s3-cols">
+      <div class="reveal d3">
+        <div class="s3-col-num">I.</div>
+        <h3 class="s3-col-title">Strategy</h3>
+        <p class="s3-col-body">We study your audience the way editors study readers. Through market archaeology and competitive audits, we find the whitespace where your brand voice belongs.</p>
+      </div>
+      <div class="s3-vr"></div>
+      <div class="reveal d4">
+        <div class="s3-col-num">II.</div>
+        <h3 class="s3-col-title">Content</h3>
+        <p class="s3-col-body">Every word earns its place. From manifestos to micro-copy, we write with the precision of headline editors and the soul of essayists. No filler, no fluff.</p>
+      </div>
+      <div class="s3-vr"></div>
+      <div class="reveal d5">
+        <div class="s3-col-num">III.</div>
+        <h3 class="s3-col-title">Design</h3>
+        <p class="s3-col-body">Typography-first visual systems that let the story breathe. We design identities that age like fine print, not fast fashion. Editorial rigor meets visual delight.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 4 — CASE STUDIES
+     ══════════════════════════════════════════════ -->
+<section class="slide slide-cases" data-slide="3" data-theme="light">
+  <div class="slide-inner">
+    <div class="s4-header">
+      <p class="s4-label reveal">Selected Work</p>
+      <h2 class="s4-headline reveal d1">Case Studies</h2>
+      <hr class="thin-rule reveal d2" style="max-width:160px;margin-left:auto;margin-right:auto;">
+    </div>
+    <div class="s4-grid">
+      <div class="s4-card reveal d3">
+        <img class="s4-img" src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&q=80" alt="Modern workspace">
+        <div class="s4-card-body">
+          <h3 class="s4-card-headline">The Wellspring Rebrand</h3>
+          <p class="s4-byline">By Clara Montague &mdash; Wellspring Health Co.</p>
+          <hr class="thin-rule">
+          <div class="s4-stat">+280%</div>
+          <p class="s4-stat-label">Brand awareness in 6 months</p>
+        </div>
+      </div>
+      <div class="s4-card reveal d4">
+        <img class="s4-img" src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=600&q=80" alt="Collaborative team">
+        <div class="s4-card-body">
+          <h3 class="s4-card-headline">Northline Editorial Launch</h3>
+          <p class="s4-byline">By James Holt &mdash; Northline Publishing</p>
+          <hr class="thin-rule">
+          <div class="s4-stat">2.1M</div>
+          <p class="s4-stat-label">Readers in first quarter</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 5 — BY THE NUMBERS (DARK)
+     ══════════════════════════════════════════════ -->
+<section class="slide slide-numbers" data-slide="4" data-theme="dark">
+  <div class="slide-inner">
+    <div class="s5-header">
+      <p class="s5-label reveal">By the Numbers</p>
+      <h2 class="s5-headline reveal d1">The Record<br>Speaks</h2>
+      <hr class="thin-rule-cream reveal d2" style="max-width:160px;margin-left:auto;margin-right:auto;">
+    </div>
+    <div class="s5-grid">
+      <div class="reveal d3">
+        <div class="s5-num">47</div>
+        <hr class="thin-rule-cream" style="max-width:60px;">
+        <p class="s5-num-label">Brands Transformed</p>
+      </div>
+      <div class="reveal d4">
+        <div class="s5-num">12</div>
+        <hr class="thin-rule-cream" style="max-width:60px;">
+        <p class="s5-num-label">Cannes Lions</p>
+      </div>
+      <div class="reveal d5">
+        <div class="s5-num">340%</div>
+        <hr class="thin-rule-cream" style="max-width:60px;">
+        <p class="s5-num-label">Avg. Engagement Lift</p>
+      </div>
+      <div class="reveal d6">
+        <div class="s5-num">8</div>
+        <hr class="thin-rule-cream" style="max-width:60px;">
+        <p class="s5-num-label">Years Running</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 6 — PROCESS
+     ══════════════════════════════════════════════ -->
+<section class="slide slide-process" data-slide="5" data-theme="light">
+  <div class="slide-inner">
+    <div class="s6-header">
+      <p class="s6-label reveal">Our Process</p>
+      <h2 class="s6-headline reveal d1">Four Chapters<br>to Launch</h2>
+      <hr class="thin-rule reveal d2" style="max-width:160px;margin-left:auto;margin-right:auto;">
+    </div>
+    <div class="s6-steps">
+      <div class="s6-step reveal d3">
+        <div class="s6-chapter">01</div>
+        <div>
+          <div class="s6-step-title">Research</div>
+          <div class="s6-step-body">Immersive brand archaeology. We interview, audit, and listen before we ever write a word.</div>
+        </div>
+      </div>
+      <div class="s6-ornament reveal d3">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="2.5" stroke="#8a8070" stroke-width="1" opacity="0.5"/></svg>
+      </div>
+      <div class="s6-step reveal d4">
+        <div class="s6-chapter">02</div>
+        <div>
+          <div class="s6-step-title">Write</div>
+          <div class="s6-step-body">Narrative frameworks, voice guidelines, and the words that will define you.</div>
+        </div>
+      </div>
+      <div class="s6-ornament reveal d4">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="2.5" stroke="#8a8070" stroke-width="1" opacity="0.5"/></svg>
+      </div>
+      <div class="s6-step reveal d5">
+        <div class="s6-chapter">03</div>
+        <div>
+          <div class="s6-step-title">Design</div>
+          <div class="s6-step-body">Typography, layout, visual identity. Every pixel in service of the story.</div>
+        </div>
+      </div>
+      <div class="s6-ornament reveal d5">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="2.5" stroke="#8a8070" stroke-width="1" opacity="0.5"/></svg>
+      </div>
+      <div class="s6-step reveal d6">
+        <div class="s6-chapter">04</div>
+        <div>
+          <div class="s6-step-title">Launch</div>
+          <div class="s6-step-body">Coordinated rollout across every touchpoint. Then we measure, refine, and amplify.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 7 — TEAM
+     ══════════════════════════════════════════════ -->
+<section class="slide slide-team" data-slide="6" data-theme="light">
+  <div class="slide-inner">
+    <div class="s7-header">
+      <p class="s7-label reveal">The Masthead</p>
+      <h2 class="s7-headline reveal d1">Our Editors</h2>
+      <hr class="thin-rule reveal d2" style="max-width:160px;margin-left:auto;margin-right:auto;">
+    </div>
+    <div class="s7-grid">
+      <div class="reveal d3">
+        <div class="s7-avatar">EM</div>
+        <h3 class="s7-name">Elena Marchetti</h3>
+        <p class="s7-title-role">Founder &amp; Editor-in-Chief</p>
+        <p class="s7-bio">Former NYT editor. Believes every brand deserves a front-page story.</p>
+      </div>
+      <div class="reveal d4">
+        <div class="s7-avatar">JK</div>
+        <h3 class="s7-name">James Kato</h3>
+        <p class="s7-title-role">Creative Director</p>
+        <p class="s7-bio">Typography obsessive. Has strong opinions about kerning and coffee.</p>
+      </div>
+      <div class="reveal d5">
+        <div class="s7-avatar">SR</div>
+        <h3 class="s7-name">Sofia Reyes</h3>
+        <p class="s7-title-role">Head of Strategy</p>
+        <p class="s7-bio">Data whisperer. Turns market research into narrative gold.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 8 — CLIENTS
+     ══════════════════════════════════════════════ -->
+<section class="slide slide-clients" data-slide="7" data-theme="light">
+  <div class="slide-inner">
+    <div class="s8-header">
+      <p class="s8-label reveal">Our Contributors</p>
+      <h2 class="s8-headline reveal d1">Clients</h2>
+      <hr class="thin-rule reveal d2" style="max-width:120px;margin-left:auto;margin-right:auto;">
+    </div>
+    <div class="s8-grid">
+      <div class="reveal d3">
+        <div class="s8-seal">
+          <span class="s8-mono">NB</span>
+          <span class="s8-client-name">Nike Brand</span>
+        </div>
+      </div>
+      <div class="reveal d3">
+        <div class="s8-seal">
+          <span class="s8-mono">AP</span>
+          <span class="s8-client-name">Apple Press</span>
+        </div>
+      </div>
+      <div class="reveal d4">
+        <div class="s8-seal">
+          <span class="s8-mono">GV</span>
+          <span class="s8-client-name">Google Ventures</span>
+        </div>
+      </div>
+      <div class="reveal d4">
+        <div class="s8-seal">
+          <span class="s8-mono">SP</span>
+          <span class="s8-client-name">Spotify</span>
+        </div>
+      </div>
+      <div class="reveal d5">
+        <div class="s8-seal">
+          <span class="s8-mono">AX</span>
+          <span class="s8-client-name">Airbnb Exp.</span>
+        </div>
+      </div>
+      <div class="reveal d5">
+        <div class="s8-seal">
+          <span class="s8-mono">TL</span>
+          <span class="s8-client-name">Tesla Labs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 9 — TESTIMONIAL
+     ══════════════════════════════════════════════ -->
+<section class="slide slide-testimonial" data-slide="8" data-theme="light">
+  <div class="slide-inner">
+    <span class="s9-mark reveal">&ldquo;</span>
+    <p class="s9-quote reveal d1">The Greenhouse didn't just rebrand us. They gave us a voice we didn't know we had. For the first time, our story felt like ours.</p>
+    <hr class="thin-rule s9-rule reveal d2">
+    <p class="s9-author reveal d3">Catherine Voss</p>
+    <p class="s9-author-title reveal d4">CEO, Wellspring Health Co.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 10 — CLOSING (DARK)
+     ══════════════════════════════════════════════ -->
+<section class="slide slide-closing" data-slide="9" data-theme="dark">
+  <div class="slide-inner">
+    <p class="s1-vol reveal" style="color:rgba(245,240,232,0.4);">Vol. 7 &mdash; Issue 3 &mdash; 2026</p>
+    <hr class="thin-rule-cream reveal d1">
+    <h2 class="masthead s10-masthead reveal d2">THE<br>GREENHOUSE</h2>
+    <div class="s10-red-rule reveal d3"></div>
+    <p class="s10-tagline reveal d4">Let&rsquo;s write your next chapter.</p>
+    <hr class="thin-rule-cream reveal d5" style="max-width:100px;margin-left:auto;margin-right:auto;">
+    <a href="mailto:hello@thegreenhouse.studio" class="s10-email reveal d6">hello@thegreenhouse.studio</a>
+    <p class="s10-cta reveal d7">Stories Worth Telling &mdash; Since 2018</p>
+  </div>
+</section>
+
+<script>
+(function() {
+  'use strict';
+
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  const progressBar = document.getElementById('progress-bar');
+  const navDotsContainer = document.getElementById('nav-dots');
+
+  // Build nav dots
+  slides.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot';
+    dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+    dot.addEventListener('click', () => {
+      slides[i].scrollIntoView({ behavior: 'smooth' });
+    });
+    navDotsContainer.appendChild(dot);
+  });
+  const dots = navDotsContainer.querySelectorAll('.nav-dot');
+
+  // IntersectionObserver for visibility and animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        const idx = parseInt(entry.target.dataset.slide, 10);
+        updateNav(idx);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  slides.forEach(slide => observer.observe(slide));
+
+  function updateNav(idx) {
+    // Progress bar
+    progressBar.style.width = ((idx + 1) / totalSlides * 100) + '%';
+
+    // Dots
+    const isDark = slides[idx].dataset.theme === 'dark';
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === idx);
+      dot.classList.toggle('on-dark', isDark);
+    });
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    let current = 0;
+    slides.forEach((s, i) => {
+      const rect = s.getBoundingClientRect();
+      if (Math.abs(rect.top) < window.innerHeight * 0.5) current = i;
+    });
+
+    let target = null;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
+      target = Math.min(current + 1, totalSlides - 1);
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
+      target = Math.max(current - 1, 0);
+    } else if (e.key === 'Home') {
+      target = 0;
+    } else if (e.key === 'End') {
+      target = totalSlides - 1;
+    }
+
+    if (target !== null && target !== current) {
+      e.preventDefault();
+      slides[target].scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  // Initialize first slide
+  updateNav(0);
+})();
+</script>
+</body>
+</html>

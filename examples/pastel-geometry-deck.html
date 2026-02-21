@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloom — Where Teams Thrive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #faf8f5;
+  --primary: #7c5cfc;
+  --secondary: #ff7eb3;
+  --tertiary: #5ce0d8;
+  --accent: #ffc75f;
+  --text: #2d2d3f;
+  --text2: #6b6b80;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+  --shadow: 0 4px 24px rgba(124,92,252,.10), 0 1.5px 6px rgba(0,0,0,.04);
+  --shadow-lg: 0 8px 40px rgba(124,92,252,.13), 0 2px 10px rgba(0,0,0,.05);
+  --font-display: 'Roboto Condensed', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --bounce: cubic-bezier(.34,1.56,.64,1);
+  --ease-out: cubic-bezier(.22,1,.36,1);
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Progress Bar ── */
+#progress {
+  position: fixed; top: 0; left: 0; height: 4px; z-index: 1000;
+  background: linear-gradient(90deg, var(--primary), var(--secondary), var(--tertiary));
+  width: 0%; transition: width .4s var(--ease-out);
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+/* ── Nav Dots ── */
+#nav-dots {
+  position: fixed; right: clamp(12px,2vw,28px); top: 50%; transform: translateY(-50%);
+  z-index: 900; display: flex; flex-direction: column; gap: 12px;
+}
+.nav-dot {
+  width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--primary);
+  background: transparent; cursor: pointer; transition: all .3s var(--bounce);
+  padding: 0; outline: none;
+}
+.nav-dot.active { background: var(--primary); transform: scale(1.3); }
+.nav-dot:hover { background: var(--secondary); border-color: var(--secondary); }
+
+/* ── Slides ── */
+.slide {
+  height: 100vh; height: 100dvh;
+  scroll-snap-align: start;
+  overflow: hidden;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.slide-inner {
+  max-width: 1200px; width: 100%;
+  margin: 0 auto;
+  padding: clamp(20px,4vw,60px) clamp(20px,4vw,48px);
+  position: relative; z-index: 2;
+}
+
+/* ── Typography ── */
+.title-massive {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(4rem, 14vw, 12rem);
+  line-height: .92;
+  letter-spacing: -.03em;
+  text-transform: uppercase;
+}
+.heading-xl {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.8rem, 8vw, 7rem);
+  line-height: 1;
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+}
+.heading-lg {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+.heading-md {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -.01em;
+}
+.body-lg {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  line-height: 1.6; color: var(--text2);
+  font-weight: 400;
+}
+.body-md {
+  font-family: var(--font-body);
+  font-size: clamp(.88rem, 1.4vw, 1.05rem);
+  line-height: 1.55; color: var(--text2);
+}
+
+/* ── Pill Badge ── */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 18px; border-radius: var(--radius-pill);
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(.75rem, 1.2vw, .92rem);
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.pill-purple { background: rgba(124,92,252,.12); color: var(--primary); }
+.pill-pink { background: rgba(255,126,179,.12); color: var(--secondary); }
+.pill-teal { background: rgba(92,224,216,.15); color: #2ab5ac; }
+.pill-yellow { background: rgba(255,199,95,.18); color: #c48a00; }
+
+/* ── Cards ── */
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: clamp(18px,2.5vw,32px);
+  box-shadow: var(--shadow);
+  transition: transform .35s var(--bounce), box-shadow .35s ease;
+}
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+/* ── Floating Shapes ── */
+.geo-shape {
+  position: absolute; border-radius: 50%; z-index: 0; pointer-events: none;
+  animation: bob 6s ease-in-out infinite;
+}
+.geo-pill { border-radius: var(--radius-pill); }
+.geo-rect { border-radius: var(--radius); }
+@keyframes bob {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-14px) rotate(3deg); }
+  66% { transform: translateY(6px) rotate(-2deg); }
+}
+@keyframes bob2 {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(-4deg); }
+}
+@keyframes bob3 {
+  0%,100% { transform: translateY(4px) rotate(2deg); }
+  50% { transform: translateY(-10px) rotate(-3deg); }
+}
+
+/* ── Reveal Animations ── */
+.reveal { opacity: 0; transform: translateY(32px); transition: opacity .7s var(--ease-out), transform .7s var(--ease-out); }
+.reveal.from-left { transform: translateX(-40px); }
+.reveal.from-right { transform: translateX(40px); }
+.reveal.from-scale { transform: scale(.88); }
+.slide.visible .reveal { opacity: 1; transform: translate(0) scale(1); }
+.slide.visible .reveal.d1 { transition-delay: .1s; }
+.slide.visible .reveal.d2 { transition-delay: .2s; }
+.slide.visible .reveal.d3 { transition-delay: .3s; }
+.slide.visible .reveal.d4 { transition-delay: .4s; }
+.slide.visible .reveal.d5 { transition-delay: .5s; }
+.slide.visible .reveal.d6 { transition-delay: .6s; }
+.slide.visible .reveal.d7 { transition-delay: .7s; }
+.slide.visible .reveal.d8 { transition-delay: .8s; }
+
+/* ── Wavy Dividers ── */
+.wave-top, .wave-bottom { position: absolute; left: 0; width: 100%; z-index: 1; pointer-events: none; }
+.wave-top { top: -1px; }
+.wave-bottom { bottom: -1px; }
+.wave-top svg, .wave-bottom svg { display: block; width: 100%; height: auto; }
+
+/* ── Counter Animation ── */
+.counter-value {
+  font-family: var(--font-display); font-weight: 900;
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  line-height: 1; letter-spacing: -.02em;
+}
+
+/* ── Dotted Lines ── */
+.dotted-line {
+  border: none; border-top: 3px dashed rgba(124,92,252,.25);
+  flex: 1; margin: 0 8px;
+}
+
+/* ── CTA Button ── */
+.btn-cta {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: clamp(14px,2vw,20px) clamp(28px,4vw,48px);
+  border-radius: var(--radius-pill); border: none; cursor: pointer;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  text-transform: uppercase; letter-spacing: .04em;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: #fff; box-shadow: 0 6px 24px rgba(124,92,252,.30);
+  transition: transform .3s var(--bounce), box-shadow .3s ease;
+}
+.btn-cta:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 10px 36px rgba(124,92,252,.38); }
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .geo-shape { animation: none !important; }
+  .reveal { transition-duration: 0s !important; transition-delay: 0s !important; opacity: 1 !important; transform: none !important; }
+  html { scroll-behavior: auto; }
+  .card { transition: none !important; }
+  .counter-value { transition: none !important; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .features-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .integrations-grid { grid-template-columns: repeat(3, 1fr) !important; }
+  .pricing-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
+  .pricing-grid .card { max-width: 380px; margin: 0 auto; }
+  .testimonial-grid { grid-template-columns: 1fr !important; }
+  .solution-split { flex-direction: column !important; }
+  .steps-row { flex-direction: column !important; align-items: center !important; }
+  .dotted-line { border-top: none; border-left: 3px dashed rgba(124,92,252,.25); height: 30px; margin: 0; }
+  #nav-dots { right: 8px; gap: 8px; }
+  .nav-dot { width: 10px; height: 10px; }
+}
+@media (max-width: 600px) {
+  .features-grid { grid-template-columns: 1fr !important; }
+  .integrations-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .impact-grid { grid-template-columns: repeat(2, 1fr) !important; }
+}
+@media (max-height: 700px) {
+  .slide-inner { padding-top: 12px; padding-bottom: 12px; }
+  .title-massive { font-size: clamp(3rem, 10vw, 7rem); }
+}
+@media (max-height: 600px) {
+  .title-massive { font-size: clamp(2.5rem, 8vw, 5rem); }
+  .heading-xl { font-size: clamp(2rem, 6vw, 4rem); }
+  .features-grid { gap: 10px !important; }
+  .card { padding: clamp(12px,2vw,20px); }
+}
+@media (max-height: 500px) {
+  .body-lg, .body-md { font-size: .82rem; }
+  .geo-shape { display: none; }
+}
+
+/* ── Slide-specific ── */
+.slide-title { background: linear-gradient(160deg, #faf8f5 0%, #f0ecff 50%, #fff0f5 100%); }
+.slide-problem { background: #fff; }
+.slide-solution { background: linear-gradient(160deg, #f7f4ff 0%, #faf8f5 100%); }
+.slide-features { background: var(--bg); }
+.slide-how { background: #fff; }
+.slide-impact { background: linear-gradient(160deg, #f0ecff 0%, #e8faf9 100%); }
+.slide-integrations { background: var(--bg); }
+.slide-pricing { background: #fff; }
+.slide-testimonials { background: linear-gradient(160deg, #fff5f9 0%, #faf8f5 100%); }
+.slide-closing { background: linear-gradient(160deg, #f0ecff 0%, #fff0f5 50%, #e8faf9 100%); }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<nav id="nav-dots" aria-label="Slide navigation"></nav>
+
+<!-- ═══════════════ SLIDE 1 — TITLE ═══════════════ -->
+<section class="slide slide-title" data-slide="0">
+  <div class="geo-shape" style="width:180px;height:180px;background:rgba(124,92,252,.09);top:8%;left:6%;animation:bob 7s ease-in-out infinite;"></div>
+  <div class="geo-shape geo-pill" style="width:120px;height:50px;background:rgba(255,126,179,.11);top:15%;right:12%;animation:bob2 5.5s ease-in-out infinite;"></div>
+  <div class="geo-shape" style="width:90px;height:90px;background:rgba(92,224,216,.12);bottom:18%;left:14%;animation:bob3 6.5s ease-in-out infinite;"></div>
+  <div class="geo-shape geo-rect" style="width:140px;height:100px;background:rgba(255,199,95,.10);bottom:12%;right:8%;animation:bob 8s ease-in-out infinite .5s;"></div>
+  <div class="geo-shape" style="width:60px;height:60px;background:rgba(124,92,252,.07);top:50%;left:46%;animation:bob2 7s ease-in-out infinite 1s;"></div>
+  <div class="geo-shape geo-pill" style="width:200px;height:60px;background:rgba(255,126,179,.07);top:70%;left:60%;animation:bob3 9s ease-in-out infinite;"></div>
+
+  <div class="slide-inner" style="text-align:center;">
+    <div class="reveal">
+      <span class="pill pill-purple" style="margin-bottom:clamp(12px,2vw,24px);display:inline-flex;">Wellness + Productivity</span>
+    </div>
+    <h1 class="title-massive reveal d1" style="background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">BLOOM</h1>
+    <p class="heading-lg reveal d2" style="color:var(--text);margin-top:clamp(8px,1.5vw,20px);text-transform:none;font-weight:400;letter-spacing:0;">Where Teams Thrive</p>
+    <p class="body-lg reveal d3" style="max-width:540px;margin:clamp(12px,2vw,28px) auto 0;">The wellness & productivity platform designed for remote teams that care about their people.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 2 — PROBLEM ═══════════════ -->
+<section class="slide slide-problem" data-slide="1">
+  <div class="wave-top"><svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,40 C360,0 720,60 1080,20 S1440,40 1440,40 L1440,0 L0,0Z" fill="#faf8f5"/></svg></div>
+  <div class="geo-shape" style="width:100px;height:100px;background:rgba(255,126,179,.08);top:12%;right:10%;animation:bob2 6s ease-in-out infinite;"></div>
+  <div class="geo-shape geo-pill" style="width:140px;height:45px;background:rgba(124,92,252,.06);bottom:20%;left:5%;animation:bob 7s ease-in-out infinite;"></div>
+
+  <div class="slide-inner" style="text-align:center;">
+    <span class="pill pill-pink reveal" style="margin-bottom:clamp(10px,1.5vw,20px);display:inline-flex;">The Problem</span>
+    <h2 class="heading-xl reveal d1" style="margin-bottom:clamp(16px,3vw,40px);">Remote Work<br>Is Breaking Us</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,28px);max-width:860px;margin:0 auto;">
+      <div class="card reveal d2" style="border-top:4px solid var(--secondary);">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="margin-bottom:10px;"><circle cx="20" cy="20" r="18" stroke="#ff7eb3" stroke-width="2.5" fill="rgba(255,126,179,.1)"/><path d="M14 24c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="#ff7eb3" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="17" r="1.5" fill="#ff7eb3"/><circle cx="24" cy="17" r="1.5" fill="#ff7eb3"/></svg>
+        <div class="counter-value" style="color:var(--secondary);" data-target="76" data-suffix="%">0%</div>
+        <p class="body-md" style="margin-top:8px;">of remote workers report burnout symptoms</p>
+      </div>
+      <div class="card reveal d3" style="border-top:4px solid var(--primary);">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="margin-bottom:10px;"><circle cx="20" cy="20" r="18" stroke="#7c5cfc" stroke-width="2.5" fill="rgba(124,92,252,.1)"/><path d="M20 13v8l5 3" stroke="#7c5cfc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="counter-value" style="color:var(--primary);" data-target="3.2" data-suffix="hrs" data-decimals="1">0hrs</div>
+        <p class="body-md" style="margin-top:8px;">lost daily to context switching & distractions</p>
+      </div>
+      <div class="card reveal d4" style="border-top:4px solid var(--accent);">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="margin-bottom:10px;"><circle cx="20" cy="20" r="18" stroke="#ffc75f" stroke-width="2.5" fill="rgba(255,199,95,.12)"/><path d="M15 20h10M20 15v10" stroke="#ffc75f" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <div class="counter-value" style="color:#c48a00;" data-target="67" data-suffix="%">0%</div>
+        <p class="body-md" style="margin-top:8px;">say they feel disconnected from teammates</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 3 — SOLUTION ═══════════════ -->
+<section class="slide slide-solution" data-slide="2">
+  <div class="geo-shape" style="width:200px;height:200px;background:rgba(92,224,216,.08);top:5%;left:-4%;animation:bob 8s ease-in-out infinite;"></div>
+  <div class="geo-shape geo-rect" style="width:80px;height:80px;background:rgba(255,199,95,.09);bottom:10%;right:5%;animation:bob3 6s ease-in-out infinite;"></div>
+
+  <div class="slide-inner">
+    <div class="solution-split" style="display:flex;gap:clamp(24px,4vw,60px);align-items:center;">
+      <div style="flex:1;">
+        <span class="pill pill-teal reveal" style="margin-bottom:clamp(10px,1.5vw,18px);display:inline-flex;">The Solution</span>
+        <h2 class="heading-xl reveal d1" style="margin-bottom:clamp(12px,2vw,24px);">Wellness That Works</h2>
+        <p class="body-lg reveal d2" style="margin-bottom:clamp(14px,2vw,28px);">Bloom integrates seamlessly into your team's existing workflow. No extra apps, no extra tabs, no extra effort.</p>
+        <div class="reveal d3" style="display:flex;flex-wrap:wrap;gap:10px;">
+          <span class="pill pill-purple">Science-Backed</span>
+          <span class="pill pill-pink">Zero Friction</span>
+          <span class="pill pill-teal">Team-First</span>
+        </div>
+      </div>
+      <div style="flex:1;max-width:420px;" class="reveal d3 from-right">
+        <svg viewBox="0 0 320 400" fill="none" style="width:100%;height:auto;filter:drop-shadow(0 8px 32px rgba(124,92,252,.12));">
+          <rect x="20" y="10" width="280" height="380" rx="28" fill="#fff" stroke="rgba(124,92,252,.15)" stroke-width="2"/>
+          <rect x="110" y="16" width="100" height="6" rx="3" fill="rgba(124,92,252,.15)"/>
+          <rect x="36" y="50" width="248" height="56" rx="14" fill="rgba(124,92,252,.06)"/>
+          <text x="160" y="76" text-anchor="middle" font-family="Roboto Condensed" font-weight="700" font-size="16" fill="#7c5cfc">Good Morning, Team!</text>
+          <text x="160" y="92" text-anchor="middle" font-family="Inter" font-size="10" fill="#6b6b80">How are you feeling today?</text>
+          <g transform="translate(56,124)">
+            <circle cx="24" cy="24" r="22" fill="rgba(92,224,216,.15)" stroke="#5ce0d8" stroke-width="1.5"/>
+            <text x="24" y="30" text-anchor="middle" font-size="20">&#x1F60A;</text>
+          </g>
+          <g transform="translate(120,124)">
+            <circle cx="24" cy="24" r="22" fill="rgba(255,199,95,.15)" stroke="#ffc75f" stroke-width="1.5"/>
+            <text x="24" y="30" text-anchor="middle" font-size="20">&#x1F610;</text>
+          </g>
+          <g transform="translate(184,124)">
+            <circle cx="24" cy="24" r="22" fill="rgba(255,126,179,.12)" stroke="#ff7eb3" stroke-width="1.5"/>
+            <text x="24" y="30" text-anchor="middle" font-size="20">&#x1F634;</text>
+          </g>
+          <rect x="36" y="190" width="248" height="80" rx="14" fill="rgba(255,126,179,.06)"/>
+          <text x="54" y="214" font-family="Roboto Condensed" font-weight="700" font-size="13" fill="#ff7eb3">FOCUS TIME</text>
+          <rect x="54" y="224" width="210" height="8" rx="4" fill="rgba(255,126,179,.15)"/>
+          <rect x="54" y="224" width="140" height="8" rx="4" fill="#ff7eb3"/>
+          <text x="54" y="252" font-family="Inter" font-size="11" fill="#6b6b80">23 min remaining</text>
+          <rect x="36" y="290" width="248" height="80" rx="14" fill="rgba(92,224,216,.06)"/>
+          <text x="54" y="314" font-family="Roboto Condensed" font-weight="700" font-size="13" fill="#2ab5ac">TEAM PULSE</text>
+          <circle cx="70" cy="340" r="10" fill="rgba(92,224,216,.3)"/><circle cx="94" cy="340" r="10" fill="rgba(124,92,252,.3)"/><circle cx="118" cy="340" r="10" fill="rgba(255,126,179,.3)"/>
+          <text x="148" y="344" font-family="Inter" font-size="11" fill="#6b6b80">8 team members active</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 4 — FEATURES ═══════════════ -->
+<section class="slide slide-features" data-slide="3">
+  <div class="geo-shape geo-pill" style="width:160px;height:50px;background:rgba(255,199,95,.08);top:8%;right:8%;animation:bob2 7s ease-in-out infinite;"></div>
+  <div class="geo-shape" style="width:70px;height:70px;background:rgba(124,92,252,.06);bottom:14%;left:6%;animation:bob 6s ease-in-out infinite;"></div>
+
+  <div class="slide-inner" style="text-align:center;">
+    <span class="pill pill-purple reveal" style="margin-bottom:clamp(8px,1.2vw,16px);display:inline-flex;">Features</span>
+    <h2 class="heading-xl reveal d1" style="margin-bottom:clamp(16px,3vw,36px);">Everything<br>Your Team Needs</h2>
+    <div class="features-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,22px);">
+      <div class="card reveal d2" style="text-align:left;border-left:4px solid var(--primary);">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style="margin-bottom:8px;"><rect width="36" height="36" rx="10" fill="rgba(124,92,252,.1)"/><circle cx="18" cy="14" r="5" stroke="#7c5cfc" stroke-width="2"/><path d="M12 26c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="#7c5cfc" stroke-width="2" stroke-linecap="round"/></svg>
+        <p class="heading-md">Mood Check-ins</p>
+        <p class="body-md" style="margin-top:4px;">Quick daily pulse on how everyone is feeling.</p>
+      </div>
+      <div class="card reveal d3" style="text-align:left;border-left:4px solid var(--secondary);">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style="margin-bottom:8px;"><rect width="36" height="36" rx="10" fill="rgba(255,126,179,.1)"/><circle cx="18" cy="18" r="9" stroke="#ff7eb3" stroke-width="2"/><path d="M18 13v6l4 2" stroke="#ff7eb3" stroke-width="2" stroke-linecap="round"/></svg>
+        <p class="heading-md">Focus Timer</p>
+        <p class="body-md" style="margin-top:4px;">Pomodoro-style deep work sessions with break nudges.</p>
+      </div>
+      <div class="card reveal d4" style="text-align:left;border-left:4px solid var(--tertiary);">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style="margin-bottom:8px;"><rect width="36" height="36" rx="10" fill="rgba(92,224,216,.12)"/><path d="M10 22l5-8 5 5 6-9" stroke="#5ce0d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p class="heading-md">Team Pulse</p>
+        <p class="body-md" style="margin-top:4px;">Real-time team energy dashboard for managers.</p>
+      </div>
+      <div class="card reveal d5" style="text-align:left;border-left:4px solid var(--accent);">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style="margin-bottom:8px;"><rect width="36" height="36" rx="10" fill="rgba(255,199,95,.12)"/><path d="M18 10v16M12 18l6-8 6 8" stroke="#ffc75f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p class="heading-md">Break Reminders</p>
+        <p class="body-md" style="margin-top:4px;">Smart nudges to stretch, hydrate, and recharge.</p>
+      </div>
+      <div class="card reveal d6" style="text-align:left;border-left:4px solid var(--primary);">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style="margin-bottom:8px;"><rect width="36" height="36" rx="10" fill="rgba(124,92,252,.1)"/><path d="M12 18a6 6 0 1112 0" stroke="#7c5cfc" stroke-width="2" stroke-linecap="round"/><path d="M18 12v2M24 18h-2M12 18h2" stroke="#7c5cfc" stroke-width="2" stroke-linecap="round"/><path d="M18 18l3-3" stroke="#7c5cfc" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <p class="heading-md">Wellness Score</p>
+        <p class="body-md" style="margin-top:4px;">Personal & team wellness index tracked over time.</p>
+      </div>
+      <div class="card reveal d7" style="text-align:left;border-left:4px solid var(--secondary);">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style="margin-bottom:8px;"><rect width="36" height="36" rx="10" fill="rgba(255,126,179,.1)"/><path d="M18 12l1.5 3 3.5.5-2.5 2.4.6 3.5L18 20l-3.1 1.4.6-3.5-2.5-2.4 3.5-.5z" stroke="#ff7eb3" stroke-width="1.5" fill="rgba(255,126,179,.2)"/></svg>
+        <p class="heading-md">Gratitude Wall</p>
+        <p class="body-md" style="margin-top:4px;">Celebrate wins and appreciate teammates publicly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 5 — HOW IT WORKS ═══════════════ -->
+<section class="slide slide-how" data-slide="4">
+  <div class="wave-top"><svg viewBox="0 0 1440 50" preserveAspectRatio="none"><path d="M0,30 C480,0 960,50 1440,20 L1440,0 L0,0Z" fill="#faf8f5"/></svg></div>
+  <div class="geo-shape" style="width:120px;height:120px;background:rgba(124,92,252,.06);top:10%;right:5%;animation:bob3 7s ease-in-out infinite;"></div>
+
+  <div class="slide-inner" style="text-align:center;">
+    <span class="pill pill-teal reveal" style="margin-bottom:clamp(10px,1.5vw,18px);display:inline-flex;">How It Works</span>
+    <h2 class="heading-xl reveal d1" style="margin-bottom:clamp(24px,4vw,56px);">Three Simple Steps</h2>
+    <div class="steps-row" style="display:flex;align-items:center;justify-content:center;gap:0;max-width:900px;margin:0 auto;">
+      <!-- Step 1 -->
+      <div class="reveal d2" style="flex:0 0 auto;text-align:center;">
+        <div style="width:clamp(80px,12vw,120px);height:clamp(80px,12vw,120px);border-radius:50%;background:linear-gradient(135deg,rgba(124,92,252,.12),rgba(124,92,252,.04));display:flex;align-items:center;justify-content:center;margin:0 auto clamp(10px,1.5vw,18px);border:3px dashed rgba(124,92,252,.2);">
+          <span style="font-family:var(--font-display);font-weight:900;font-size:clamp(2rem,4vw,3.2rem);color:var(--primary);">1</span>
+        </div>
+        <p class="heading-md" style="color:var(--primary);">Connect</p>
+        <p class="body-md" style="max-width:200px;margin:6px auto 0;">Link Bloom to your existing tools in one click.</p>
+      </div>
+      <div class="dotted-line reveal d3" style="max-width:100px;"></div>
+      <!-- Step 2 -->
+      <div class="reveal d4" style="flex:0 0 auto;text-align:center;">
+        <div style="width:clamp(80px,12vw,120px);height:clamp(80px,12vw,120px);border-radius:50%;background:linear-gradient(135deg,rgba(255,126,179,.12),rgba(255,126,179,.04));display:flex;align-items:center;justify-content:center;margin:0 auto clamp(10px,1.5vw,18px);border:3px dashed rgba(255,126,179,.2);">
+          <span style="font-family:var(--font-display);font-weight:900;font-size:clamp(2rem,4vw,3.2rem);color:var(--secondary);">2</span>
+        </div>
+        <p class="heading-md" style="color:var(--secondary);">Track</p>
+        <p class="body-md" style="max-width:200px;margin:6px auto 0;">Automatic wellness & productivity insights daily.</p>
+      </div>
+      <div class="dotted-line reveal d5" style="max-width:100px;"></div>
+      <!-- Step 3 -->
+      <div class="reveal d6" style="flex:0 0 auto;text-align:center;">
+        <div style="width:clamp(80px,12vw,120px);height:clamp(80px,12vw,120px);border-radius:50%;background:linear-gradient(135deg,rgba(92,224,216,.14),rgba(92,224,216,.04));display:flex;align-items:center;justify-content:center;margin:0 auto clamp(10px,1.5vw,18px);border:3px dashed rgba(92,224,216,.2);">
+          <span style="font-family:var(--font-display);font-weight:900;font-size:clamp(2rem,4vw,3.2rem);color:#2ab5ac;">3</span>
+        </div>
+        <p class="heading-md" style="color:#2ab5ac;">Thrive</p>
+        <p class="body-md" style="max-width:200px;margin:6px auto 0;">Watch engagement, retention, and joy grow.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 6 — IMPACT ═══════════════ -->
+<section class="slide slide-impact" data-slide="5">
+  <div class="geo-shape geo-pill" style="width:180px;height:55px;background:rgba(255,126,179,.07);top:12%;left:8%;animation:bob2 6s ease-in-out infinite;"></div>
+  <div class="geo-shape" style="width:100px;height:100px;background:rgba(255,199,95,.08);bottom:10%;right:6%;animation:bob 7s ease-in-out infinite;"></div>
+
+  <div class="slide-inner" style="text-align:center;">
+    <span class="pill pill-yellow reveal" style="margin-bottom:clamp(10px,1.5vw,18px);display:inline-flex;">Impact</span>
+    <h2 class="heading-xl reveal d1" style="margin-bottom:clamp(20px,3vw,44px);">Results That<br>Speak Volumes</h2>
+    <div class="impact-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,2vw,24px);max-width:960px;margin:0 auto;">
+      <div class="card reveal d2" style="background:linear-gradient(160deg,rgba(124,92,252,.06),#fff);text-align:center;padding:clamp(16px,2.5vw,32px) clamp(10px,1.5vw,20px);">
+        <div class="counter-value" style="color:var(--primary);" data-target="89" data-suffix="%">0%</div>
+        <p class="body-md" style="margin-top:6px;">less burnout reported</p>
+      </div>
+      <div class="card reveal d3" style="background:linear-gradient(160deg,rgba(255,126,179,.06),#fff);text-align:center;padding:clamp(16px,2.5vw,32px) clamp(10px,1.5vw,20px);">
+        <div class="counter-value" style="color:var(--secondary);" data-target="2.3" data-suffix="x" data-decimals="1">0x</div>
+        <p class="body-md" style="margin-top:6px;">productivity increase</p>
+      </div>
+      <div class="card reveal d4" style="background:linear-gradient(160deg,rgba(92,224,216,.07),#fff);text-align:center;padding:clamp(16px,2.5vw,32px) clamp(10px,1.5vw,20px);">
+        <div class="counter-value" style="color:#2ab5ac;" data-target="94" data-suffix="%">0%</div>
+        <p class="body-md" style="margin-top:6px;">team satisfaction</p>
+      </div>
+      <div class="card reveal d5" style="background:linear-gradient(160deg,rgba(255,199,95,.08),#fff);text-align:center;padding:clamp(16px,2.5vw,32px) clamp(10px,1.5vw,20px);">
+        <div class="counter-value" style="color:#c48a00;" data-target="12" data-suffix="min">0min</div>
+        <p class="body-md" style="margin-top:6px;">avg daily use</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 7 — INTEGRATIONS ═══════════════ -->
+<section class="slide slide-integrations" data-slide="6">
+  <div class="wave-top"><svg viewBox="0 0 1440 50" preserveAspectRatio="none"><path d="M0,20 C360,50 1080,0 1440,30 L1440,0 L0,0Z" fill="rgba(240,236,255,.5)"/></svg></div>
+  <div class="geo-shape" style="width:80px;height:80px;background:rgba(92,224,216,.08);top:15%;left:5%;animation:bob3 6s ease-in-out infinite;"></div>
+
+  <div class="slide-inner" style="text-align:center;">
+    <span class="pill pill-purple reveal" style="margin-bottom:clamp(10px,1.5vw,18px);display:inline-flex;">Integrations</span>
+    <h2 class="heading-xl reveal d1" style="margin-bottom:clamp(16px,3vw,40px);">Works Where<br>You Work</h2>
+    <div class="integrations-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(12px,2vw,22px);max-width:800px;margin:0 auto;">
+      <div class="card reveal d2" style="text-align:center;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#611f69,#e01e5a);display:flex;align-items:center;justify-content:center;">
+          <span style="color:#fff;font-family:var(--font-display);font-weight:900;font-size:22px;">S</span>
+        </div>
+        <span class="body-md" style="font-weight:600;color:var(--text);">Slack</span>
+      </div>
+      <div class="card reveal d3" style="text-align:center;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#464EB8,#7B83EB);display:flex;align-items:center;justify-content:center;">
+          <span style="color:#fff;font-family:var(--font-display);font-weight:900;font-size:22px;">T</span>
+        </div>
+        <span class="body-md" style="font-weight:600;color:var(--text);">Teams</span>
+      </div>
+      <div class="card reveal d4" style="text-align:center;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#191919,#37352f);display:flex;align-items:center;justify-content:center;">
+          <span style="color:#fff;font-family:var(--font-display);font-weight:900;font-size:22px;">N</span>
+        </div>
+        <span class="body-md" style="font-weight:600;color:var(--text);">Notion</span>
+      </div>
+      <div class="card reveal d5" style="text-align:center;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#4285F4,#34A853);display:flex;align-items:center;justify-content:center;">
+          <span style="color:#fff;font-family:var(--font-display);font-weight:900;font-size:20px;">C</span>
+        </div>
+        <span class="body-md" style="font-weight:600;color:var(--text);">Calendar</span>
+      </div>
+      <div class="card reveal d6" style="text-align:center;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#2D8CFF,#0B5CFF);display:flex;align-items:center;justify-content:center;">
+          <span style="color:#fff;font-family:var(--font-display);font-weight:900;font-size:22px;">Z</span>
+        </div>
+        <span class="body-md" style="font-weight:600;color:var(--text);">Zoom</span>
+      </div>
+      <div class="card reveal d7" style="text-align:center;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+        <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#F06A6A,#fc636b);display:flex;align-items:center;justify-content:center;">
+          <span style="color:#fff;font-family:var(--font-display);font-weight:900;font-size:22px;">A</span>
+        </div>
+        <span class="body-md" style="font-weight:600;color:var(--text);">Asana</span>
+      </div>
+    </div>
+    <p class="body-lg reveal d8" style="margin-top:clamp(16px,2.5vw,32px);">Plus 40+ more integrations via our open API.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 8 — PRICING ═══════════════ -->
+<section class="slide slide-pricing" data-slide="7">
+  <div class="geo-shape geo-pill" style="width:150px;height:45px;background:rgba(124,92,252,.06);top:10%;left:5%;animation:bob 7s ease-in-out infinite;"></div>
+  <div class="geo-shape" style="width:90px;height:90px;background:rgba(92,224,216,.07);bottom:8%;right:8%;animation:bob2 6s ease-in-out infinite;"></div>
+
+  <div class="slide-inner" style="text-align:center;">
+    <span class="pill pill-pink reveal" style="margin-bottom:clamp(10px,1.5vw,18px);display:inline-flex;">Pricing</span>
+    <h2 class="heading-xl reveal d1" style="margin-bottom:clamp(16px,3vw,40px);">Simple, Transparent</h2>
+    <div class="pricing-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,28px);max-width:960px;margin:0 auto;align-items:start;">
+      <!-- Starter -->
+      <div class="card reveal d2" style="text-align:center;border:2px solid rgba(124,92,252,.12);">
+        <p class="heading-md" style="color:var(--text2);">Starter</p>
+        <div style="margin:clamp(8px,1.5vw,16px) 0;">
+          <span style="font-family:var(--font-display);font-weight:900;font-size:clamp(2.2rem,5vw,3.5rem);color:var(--text);">Free</span>
+        </div>
+        <p class="body-md">Up to 10 users</p>
+        <hr style="border:none;border-top:2px dashed rgba(124,92,252,.12);margin:clamp(10px,1.5vw,18px) 0;">
+        <ul style="list-style:none;text-align:left;display:flex;flex-direction:column;gap:8px;">
+          <li class="body-md" style="display:flex;align-items:center;gap:8px;"><span style="color:var(--tertiary);font-weight:600;">&#10003;</span> Mood check-ins</li>
+          <li class="body-md" style="display:flex;align-items:center;gap:8px;"><span style="color:var(--tertiary);font-weight:600;">&#10003;</span> Focus timer</li>
+          <li class="body-md" style="display:flex;align-items:center;gap:8px;"><span style="color:var(--tertiary);font-weight:600;">&#10003;</span> 2 integrations</li>
+        </ul>
+      </div>
+      <!-- Growth — Recommended -->
+      <div class="card reveal d3" style="text-align:center;border:3px solid var(--secondary);position:relative;transform:scale(1.04);">
+        <span class="pill pill-pink" style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:.72rem;">Recommended</span>
+        <p class="heading-md" style="color:var(--secondary);margin-top:8px;">Growth</p>
+        <div style="margin:clamp(8px,1.5vw,16px) 0;">
+          <span style="font-family:var(--font-display);font-weight:900;font-size:clamp(2.2rem,5vw,3.5rem);color:var(--text);">$8</span>
+          <span class="body-md">/user/mo</span>
+        </div>
+        <p class="body-md">Unlimited users</p>
+        <hr style="border:none;border-top:2px dashed rgba(255,126,179,.18);margin:clamp(10px,1.5vw,18px) 0;">
+        <ul style="list-style:none;text-align:left;display:flex;flex-direction:column;gap:8px;">
+          <li class="body-md" style="display:flex;align-items:center;gap:8px;"><span style="color:var(--secondary);font-weight:600;">&#10003;</span> Everything in Starter</li>
+          <li class="body-md" style="display:flex;align-items:center;gap:8px;"><span style="color:var(--secondary);font-weight:600;">&#10003;</span> Team Pulse dashboard</li>
+          <li class="body-md" style="display:flex;align-items:center;gap:8px;"><span style="color:var(--secondary);font-weight:600;">&#10003;</span> All integrations</li>
+          <li class="body-md" style="display:flex;align-items:center;gap:8px;"><span style="color:var(--secondary);font-weight:600;">&#10003;</span> Wellness analytics</li>
+        </ul>
+      </div>
+      <!-- Enterprise -->
+      <div class="card reveal d4" style="text-align:center;border:2px solid rgba(124,92,252,.12);">
+        <p class="heading-md" style="color:var(--text2);">Enterprise</p>
+        <div style="margin:clamp(8px,1.5vw,16px) 0;">
+          <span style="font-family:var(--font-display);font-weight:900;font-size:clamp(2.2rem,5vw,3.5rem);color:var(--text);">Custom</span>
+        </div>
+        <p class="body-md">Tailored to your org</p>
+        <hr style="border:none;border-top:2px dashed rgba(124,92,252,.12);margin:clamp(10px,1.5vw,18px) 0;">
+        <ul style="list-style:none;text-align:left;display:flex;flex-direction:column;gap:8px;">
+          <li class="body-md" style="display:flex;align-items:center;gap:8px;"><span style="color:var(--primary);font-weight:600;">&#10003;</span> Everything in Growth</li>
+          <li class="body-md" style="display:flex;align-items:center;gap:8px;"><span style="color:var(--primary);font-weight:600;">&#10003;</span> SSO & compliance</li>
+          <li class="body-md" style="display:flex;align-items:center;gap:8px;"><span style="color:var(--primary);font-weight:600;">&#10003;</span> Dedicated CSM</li>
+          <li class="body-md" style="display:flex;align-items:center;gap:8px;"><span style="color:var(--primary);font-weight:600;">&#10003;</span> Custom reporting</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 9 — TESTIMONIALS ═══════════════ -->
+<section class="slide slide-testimonials" data-slide="8">
+  <div class="geo-shape" style="width:130px;height:130px;background:rgba(255,126,179,.06);top:8%;right:10%;animation:bob 8s ease-in-out infinite;"></div>
+  <div class="geo-shape geo-rect" style="width:100px;height:70px;background:rgba(124,92,252,.05);bottom:12%;left:6%;animation:bob2 7s ease-in-out infinite;"></div>
+
+  <div class="slide-inner" style="text-align:center;">
+    <span class="pill pill-purple reveal" style="margin-bottom:clamp(10px,1.5vw,18px);display:inline-flex;">Testimonials</span>
+    <h2 class="heading-xl reveal d1" style="margin-bottom:clamp(20px,3vw,44px);">Loved By Teams</h2>
+    <div class="testimonial-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(16px,3vw,32px);max-width:900px;margin:0 auto;">
+      <div class="card reveal d2" style="text-align:left;background:linear-gradient(160deg,rgba(124,92,252,.04),#fff);border:2px dashed rgba(124,92,252,.12);">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:clamp(10px,1.5vw,18px);">
+          <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--tertiary));display:flex;align-items:center;justify-content:center;">
+            <span style="color:#fff;font-family:var(--font-display);font-weight:700;font-size:20px;">SR</span>
+          </div>
+          <div>
+            <p style="font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--text);">Sarah Rodriguez</p>
+            <p class="body-md" style="font-size:.82rem;">VP Engineering, Dataflow</p>
+          </div>
+        </div>
+        <p class="body-lg" style="font-style:italic;">"Bloom transformed how our distributed team connects. Burnout complaints dropped and our sprint velocity actually went up."</p>
+      </div>
+      <div class="card reveal d3" style="text-align:left;background:linear-gradient(160deg,rgba(255,126,179,.04),#fff);border:2px dashed rgba(255,126,179,.12);">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:clamp(10px,1.5vw,18px);">
+          <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--secondary),var(--accent));display:flex;align-items:center;justify-content:center;">
+            <span style="color:#fff;font-family:var(--font-display);font-weight:700;font-size:20px;">JK</span>
+          </div>
+          <div>
+            <p style="font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--text);">James Kim</p>
+            <p class="body-md" style="font-size:.82rem;">Head of People, NovaTech</p>
+          </div>
+        </div>
+        <p class="body-lg" style="font-style:italic;">"The gratitude wall alone was worth it. We saw a 40% increase in cross-team recognition within the first month."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SLIDE 10 — CLOSING ═══════════════ -->
+<section class="slide slide-closing" data-slide="9">
+  <div class="geo-shape" style="width:220px;height:220px;background:rgba(124,92,252,.07);top:5%;left:-3%;animation:bob 9s ease-in-out infinite;"></div>
+  <div class="geo-shape geo-pill" style="width:160px;height:50px;background:rgba(255,126,179,.08);top:18%;right:8%;animation:bob2 6s ease-in-out infinite;"></div>
+  <div class="geo-shape" style="width:100px;height:100px;background:rgba(92,224,216,.09);bottom:20%;left:12%;animation:bob3 7s ease-in-out infinite;"></div>
+  <div class="geo-shape geo-rect" style="width:130px;height:90px;background:rgba(255,199,95,.07);bottom:8%;right:10%;animation:bob 8s ease-in-out infinite .3s;"></div>
+  <div class="geo-shape" style="width:60px;height:60px;background:rgba(124,92,252,.05);top:55%;right:30%;animation:bob2 6s ease-in-out infinite 1s;"></div>
+
+  <div class="slide-inner" style="text-align:center;">
+    <div class="reveal">
+      <svg width="56" height="56" viewBox="0 0 56 56" fill="none" style="margin-bottom:clamp(8px,1.5vw,18px);">
+        <circle cx="28" cy="28" r="26" fill="rgba(124,92,252,.1)" stroke="var(--primary)" stroke-width="2"/>
+        <path d="M28 16c-4 0-8 4-8 9 0 8 8 15 8 15s8-7 8-15c0-5-4-9-8-9z" fill="var(--primary)" opacity=".7"/>
+        <path d="M28 16c-4 0-8 4-8 9 0 8 8 15 8 15s8-7 8-15c0-5-4-9-8-9z" stroke="var(--primary)" stroke-width="1.5" fill="none"/>
+      </svg>
+    </div>
+    <h2 class="title-massive reveal d1" style="background:linear-gradient(135deg,var(--primary),var(--secondary),var(--tertiary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:clamp(8px,1.5vw,18px);">Start Blooming</h2>
+    <p class="heading-lg reveal d2" style="text-transform:none;font-weight:400;letter-spacing:0;color:var(--text);margin-bottom:clamp(16px,3vw,36px);">Your team deserves to thrive.</p>
+    <div class="reveal d3" style="margin-bottom:clamp(20px,3vw,40px);">
+      <button class="btn-cta" onclick="void(0)">
+        Get Started Free
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="reveal d4" style="display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(16px,3vw,36px);">
+      <span class="body-md" style="display:flex;align-items:center;gap:6px;">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8l4.5 4.5L14 4" stroke="var(--tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        No credit card required
+      </span>
+      <span class="body-md" style="display:flex;align-items:center;gap:6px;">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8l4.5 4.5L14 4" stroke="var(--tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Setup in 2 minutes
+      </span>
+      <span class="body-md" style="display:flex;align-items:center;gap:6px;">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8l4.5 4.5L14 4" stroke="var(--tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Cancel anytime
+      </span>
+    </div>
+    <div class="reveal d5" style="margin-top:clamp(20px,3vw,40px);display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,2vw,28px);">
+      <span class="body-md">hello@bloom.app</span>
+      <span class="body-md" style="color:rgba(124,92,252,.3);">|</span>
+      <span class="body-md">bloom.app</span>
+      <span class="body-md" style="color:rgba(124,92,252,.3);">|</span>
+      <span class="body-md">@bloomwellness</span>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  /* ── Slides & Nav ── */
+  const slides = document.querySelectorAll('.slide');
+  const navContainer = document.getElementById('nav-dots');
+  const progressBar = document.getElementById('progress');
+
+  slides.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.classList.add('nav-dot');
+    dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+    dot.addEventListener('click', () => slides[i].scrollIntoView({ behavior: 'smooth' }));
+    navContainer.appendChild(dot);
+  });
+
+  const dots = navContainer.querySelectorAll('.nav-dot');
+  let currentSlide = 0;
+
+  /* ── Intersection Observer for reveal ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        const idx = parseInt(entry.target.dataset.slide);
+        currentSlide = idx;
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        progressBar.style.width = ((idx / (slides.length - 1)) * 100) + '%';
+        // trigger counters
+        triggerCounters(entry.target);
+      }
+    });
+  }, { threshold: 0.45 });
+
+  slides.forEach(s => observer.observe(s));
+
+  /* ── Keyboard Navigation ── */
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowDown','ArrowRight','Space','PageDown'].includes(e.code)) {
+      e.preventDefault();
+      if (currentSlide < slides.length - 1) slides[currentSlide + 1].scrollIntoView({ behavior: 'smooth' });
+    } else if (['ArrowUp','ArrowLeft','PageUp'].includes(e.code)) {
+      e.preventDefault();
+      if (currentSlide > 0) slides[currentSlide - 1].scrollIntoView({ behavior: 'smooth' });
+    } else if (e.code === 'Home') {
+      e.preventDefault(); slides[0].scrollIntoView({ behavior: 'smooth' });
+    } else if (e.code === 'End') {
+      e.preventDefault(); slides[slides.length - 1].scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  /* ── Counter Animation ── */
+  const animatedCounters = new Set();
+
+  function triggerCounters(slide) {
+    slide.querySelectorAll('.counter-value[data-target]').forEach(el => {
+      if (animatedCounters.has(el)) return;
+      animatedCounters.add(el);
+      const target = parseFloat(el.dataset.target);
+      const suffix = el.dataset.suffix || '';
+      const decimals = parseInt(el.dataset.decimals) || 0;
+      const duration = 1600;
+      const start = performance.now();
+
+      function tick(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        // ease out cubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = (target * eased).toFixed(decimals);
+        el.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+})();
+</script>
+</body>
+</html>

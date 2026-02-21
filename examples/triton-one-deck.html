@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triton One — The Inner Circle</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700;900&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           THEME — Triton One: Refined Luxury / Private Club
+           Deep charcoal + cream + muted gold
+           Private banking aesthetic, quiet confidence
+           =========================================== */
+        :root {
+            --bg-dark: #111111;
+            --bg-soft-black: #1a1a1a;
+            --bg-cream: #faf6ef;
+            --bg-forest: #1a2e1a;
+            --gold: #c9a96e;
+            --gold-dim: rgba(201, 169, 110, 0.3);
+            --gold-glow: rgba(201, 169, 110, 0.08);
+            --ivory: #faf6ef;
+            --text-dark: #1a1a1a;
+            --text-medium: #5a5a5a;
+            --text-light: rgba(250, 246, 239, 0.6);
+            --text-on-dark: #faf6ef;
+            --divider-dark: rgba(201, 169, 110, 0.2);
+            --divider-light: rgba(26, 26, 26, 0.1);
+
+            --font-display: 'Roboto Condensed', system-ui, -apple-system, sans-serif;
+            --font-body: 'Jost', system-ui, -apple-system, sans-serif;
+
+            --title-size: clamp(3.5rem, 10vw, 9rem);
+            --h1-size: clamp(2rem, 5vw, 4rem);
+            --h2-size: clamp(1.3rem, 3vw, 2.2rem);
+            --h3-size: clamp(1rem, 1.8vw, 1.3rem);
+            --body-size: clamp(0.8rem, 1.1vw, 1rem);
+            --small-size: clamp(0.65rem, 0.85vw, 0.78rem);
+            --metric-size: clamp(2.5rem, 6vw, 5rem);
+            --quote-size: clamp(1.2rem, 2.5vw, 1.8rem);
+
+            --slide-padding: clamp(2rem, 5vw, 5rem);
+            --content-gap: clamp(1rem, 2vw, 2rem);
+
+            --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+            --dur-normal: 0.7s;
+            --dur-slow: 1s;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            height: 100%;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-weight: 300;
+            background: var(--bg-dark);
+            color: var(--text-on-dark);
+            overflow-x: hidden;
+            height: 100%;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ===========================================
+           SLIDE SYSTEM
+           =========================================== */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            padding: var(--slide-padding);
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+        }
+
+        .slide-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Color scheme slides */
+        .slide-dark { background: var(--bg-dark); color: var(--text-on-dark); }
+        .slide-cream { background: var(--bg-cream); color: var(--text-dark); }
+        .slide-soft { background: var(--bg-soft-black); color: var(--text-on-dark); }
+
+        /* Split layouts */
+        .split {
+            display: flex;
+            padding: 0;
+        }
+
+        .split-left, .split-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: var(--slide-padding);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .split-left { padding-right: clamp(1.5rem, 3vw, 3rem); }
+        .split-right { padding-left: 0; }
+
+        .split-left .split-inner {
+            max-width: 480px;
+            margin-left: auto;
+            width: 100%;
+        }
+
+        .split-right .split-inner {
+            max-width: 480px;
+            width: 100%;
+        }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        .display-title {
+            font-family: var(--font-display);
+            font-size: var(--title-size);
+            font-weight: 900;
+            letter-spacing: 0.25em;
+            line-height: 1;
+            color: var(--gold);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: var(--h1-size);
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            line-height: 1.15;
+            margin-bottom: var(--content-gap);
+        }
+
+        .section-subtitle {
+            font-family: var(--font-body);
+            font-size: var(--h2-size);
+            font-weight: 300;
+            letter-spacing: 0.06em;
+            line-height: 1.3;
+            color: var(--text-light);
+        }
+
+        .slide-cream .section-subtitle { color: var(--text-medium); }
+
+        .body-text {
+            font-size: var(--body-size);
+            font-weight: 300;
+            line-height: 1.7;
+            letter-spacing: 0.02em;
+        }
+
+        .label {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .slide-cream .label { color: var(--gold); }
+
+        /* ===========================================
+           GOLD LINE ACCENTS
+           =========================================== */
+        .gold-line {
+            width: 60px;
+            height: 1px;
+            background: var(--gold);
+            margin-bottom: 1.5rem;
+        }
+
+        .gold-line-center {
+            width: 60px;
+            height: 1px;
+            background: var(--gold);
+            margin: 1.5rem auto;
+        }
+
+        /* ===========================================
+           CORNER ACCENTS
+           =========================================== */
+        .corner-accent {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .corner-accent::before,
+        .corner-accent::after {
+            content: '';
+            position: absolute;
+            background: var(--gold);
+        }
+
+        .corner-tl { top: clamp(1.5rem, 3vw, 3rem); left: clamp(1.5rem, 3vw, 3rem); }
+        .corner-tl::before { top: 0; left: 0; width: 40px; height: 1px; }
+        .corner-tl::after { top: 0; left: 0; width: 1px; height: 40px; }
+
+        .corner-br { bottom: clamp(1.5rem, 3vw, 3rem); right: clamp(1.5rem, 3vw, 3rem); }
+        .corner-br::before { bottom: 0; right: 0; width: 40px; height: 1px; }
+        .corner-br::after { bottom: 0; right: 0; width: 1px; height: 40px; }
+
+        .corner-tr { top: clamp(1.5rem, 3vw, 3rem); right: clamp(1.5rem, 3vw, 3rem); }
+        .corner-tr::before { top: 0; right: 0; width: 40px; height: 1px; }
+        .corner-tr::after { top: 0; right: 0; width: 1px; height: 40px; }
+
+        .corner-bl { bottom: clamp(1.5rem, 3vw, 3rem); left: clamp(1.5rem, 3vw, 3rem); }
+        .corner-bl::before { bottom: 0; left: 0; width: 40px; height: 1px; }
+        .corner-bl::after { bottom: 0; left: 0; width: 1px; height: 40px; }
+
+        /* ===========================================
+           REVEAL ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity var(--dur-normal) var(--ease-expo),
+                        transform var(--dur-normal) var(--ease-expo);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+        .reveal-delay-5 { transition-delay: 0.5s; }
+        .reveal-delay-6 { transition-delay: 0.6s; }
+        .reveal-delay-7 { transition-delay: 0.7s; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+            .counter-value { transition: none; }
+        }
+
+        /* ===========================================
+           NAVIGATION DOTS
+           =========================================== */
+        .nav-dots {
+            position: fixed;
+            right: clamp(1rem, 2vw, 2rem);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 1px solid var(--gold-dim);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.4s var(--ease-smooth);
+            padding: 0;
+        }
+
+        .nav-dot.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            transform: scale(1.3);
+        }
+
+        .nav-dot:hover {
+            border-color: var(--gold);
+        }
+
+        /* ===========================================
+           PROGRESS BAR
+           =========================================== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: var(--gold);
+            z-index: 200;
+            transition: width 0.4s var(--ease-smooth);
+        }
+
+        /* ===========================================
+           SLIDE 1 — TITLE
+           =========================================== */
+        .slide-title {
+            padding: 0;
+        }
+
+        .slide-title .split-left {
+            background: var(--bg-dark);
+            padding: var(--slide-padding);
+            z-index: 2;
+        }
+
+        .slide-title .split-right {
+            padding: 0;
+        }
+
+        .title-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0.7;
+        }
+
+        .title-est {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 400;
+            letter-spacing: 0.3em;
+            color: var(--text-light);
+            margin-top: 2rem;
+        }
+
+        .title-subtitle {
+            font-family: var(--font-body);
+            font-size: var(--h2-size);
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            color: var(--ivory);
+            margin-top: 1rem;
+        }
+
+        /* ===========================================
+           SLIDE 2 — PHILOSOPHY (QUOTE)
+           =========================================== */
+        .quote-marks {
+            font-family: var(--font-display);
+            font-size: clamp(4rem, 10vw, 8rem);
+            color: var(--gold);
+            line-height: 0.5;
+            display: block;
+            margin-bottom: 1rem;
+            opacity: 0.6;
+        }
+
+        .quote-text {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: var(--quote-size);
+            line-height: 1.6;
+            max-width: 700px;
+            margin: 0 auto;
+            letter-spacing: 0.02em;
+        }
+
+        .slide-cream .quote-text { color: var(--text-dark); }
+
+        .quote-attr {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-top: 2rem;
+        }
+
+        /* ===========================================
+           SLIDE 3 — MEMBERSHIP TIERS
+           =========================================== */
+        .tiers-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(1rem, 2vw, 2rem);
+            margin-top: var(--content-gap);
+        }
+
+        .tier-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(201,169,110,0.1);
+            border-top: 2px solid var(--gold);
+            padding: clamp(1.5rem, 2.5vw, 2.5rem) clamp(1rem, 2vw, 2rem);
+            position: relative;
+        }
+
+        .tier-icon {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 1rem;
+            color: var(--gold);
+        }
+
+        .tier-name {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.75rem;
+        }
+
+        .tier-price {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .tier-features {
+            list-style: none;
+            font-size: var(--small-size);
+            line-height: 1.8;
+            color: var(--text-light);
+        }
+
+        .tier-features li {
+            padding-left: 1rem;
+            position: relative;
+        }
+
+        .tier-features li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.65em;
+            width: 4px;
+            height: 1px;
+            background: var(--gold);
+        }
+
+        /* ===========================================
+           SLIDE 4 — THE NETWORK (METRICS)
+           =========================================== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+            margin-top: var(--content-gap);
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: clamp(1.5rem, 3vw, 3rem) clamp(0.5rem, 1.5vw, 1.5rem);
+            position: relative;
+        }
+
+        .metric-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 20%;
+            height: 60%;
+            width: 1px;
+            background: var(--divider-dark);
+        }
+
+        .metric-value {
+            font-family: var(--font-display);
+            font-size: var(--metric-size);
+            font-weight: 400;
+            color: var(--gold);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-suffix {
+            font-family: var(--font-body);
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            font-weight: 300;
+        }
+
+        .metric-label {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 400;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        /* ===========================================
+           SLIDE 5 — EXPERIENCES
+           =========================================== */
+        .exp-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: clamp(1.5rem, 3vw, 3rem);
+            margin-top: var(--content-gap);
+        }
+
+        .exp-item {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .exp-icon {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            color: var(--gold);
+            margin-top: 0.15rem;
+        }
+
+        .exp-title {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            font-weight: 400;
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.02em;
+        }
+
+        .exp-desc {
+            font-size: var(--small-size);
+            font-weight: 300;
+            line-height: 1.6;
+            color: var(--text-medium);
+        }
+
+        /* ===========================================
+           SLIDE 6 — GLOBAL CALENDAR (TIMELINE)
+           =========================================== */
+        .timeline {
+            margin-top: var(--content-gap);
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.5rem;
+            bottom: 0.5rem;
+            width: 1px;
+            background: var(--gold);
+            opacity: 0.4;
+        }
+
+        .timeline-item {
+            padding: clamp(0.8rem, 1.5vw, 1.5rem) 0;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: clamp(1.1rem, 1.8vw, 1.8rem);
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--gold);
+            transform: translateX(-3px);
+        }
+
+        .timeline-month {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 0.3rem;
+        }
+
+        .timeline-location {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            font-weight: 400;
+            letter-spacing: 0.04em;
+        }
+
+        .timeline-event {
+            font-size: var(--small-size);
+            font-weight: 300;
+            color: var(--text-light);
+            margin-top: 0.2rem;
+        }
+
+        /* ===========================================
+           SLIDE 7 — CONCIERGE (SPLIT)
+           =========================================== */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: clamp(1rem, 2vw, 1.5rem);
+        }
+
+        .service-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .service-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            color: var(--gold);
+        }
+
+        .service-label {
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            font-weight: 300;
+            letter-spacing: 0.04em;
+        }
+
+        .concierge-tagline {
+            font-size: var(--small-size);
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            color: var(--gold);
+            margin-top: clamp(1.5rem, 2vw, 2rem);
+            text-transform: uppercase;
+        }
+
+        /* ===========================================
+           SLIDE 8 — TESTIMONIAL
+           =========================================== */
+        .testimonial-quote {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: var(--quote-size);
+            line-height: 1.7;
+            max-width: 750px;
+            margin: 0 auto;
+            text-align: center;
+            letter-spacing: 0.01em;
+        }
+
+        .testimonial-attr {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 400;
+            letter-spacing: 0.15em;
+            color: var(--text-light);
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        /* ===========================================
+           SLIDE 9 — APPLICATION STEPS
+           =========================================== */
+        .steps {
+            margin-top: var(--content-gap);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(1.2rem, 2vw, 2rem);
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: clamp(1rem, 2vw, 1.5rem);
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-family: var(--font-display);
+            font-size: var(--body-size);
+            color: var(--gold);
+        }
+
+        .step-text {
+            padding-top: 0.5rem;
+        }
+
+        .step-title {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            font-weight: 400;
+            letter-spacing: 0.03em;
+            margin-bottom: 0.25rem;
+        }
+
+        .step-desc {
+            font-size: var(--small-size);
+            font-weight: 300;
+            color: var(--text-medium);
+            line-height: 1.5;
+        }
+
+        .waitlist-note {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-top: clamp(1.5rem, 3vw, 3rem);
+            text-align: center;
+        }
+
+        /* ===========================================
+           SLIDE 10 — CLOSING
+           =========================================== */
+        .closing-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .closing-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.15;
+        }
+
+        .closing-content {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .closing-title {
+            font-family: var(--font-display);
+            font-size: var(--title-size);
+            font-weight: 900;
+            letter-spacing: 0.25em;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .closing-tagline {
+            font-family: var(--font-body);
+            font-size: var(--h2-size);
+            font-weight: 300;
+            letter-spacing: 0.12em;
+            color: var(--ivory);
+            margin-top: 1rem;
+        }
+
+        .closing-email {
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            color: var(--text-light);
+            margin-top: 2rem;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 0.9rem 2.5rem;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-decoration: none;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.4s var(--ease-smooth);
+        }
+
+        .cta-btn:hover {
+            background: var(--gold);
+            color: var(--bg-dark);
+        }
+
+        /* ===========================================
+           RESPONSIVE
+           =========================================== */
+        @media (max-width: 900px) {
+            .split { flex-direction: column; }
+            .split-left, .split-right { padding: var(--slide-padding); }
+            .split-left .split-inner,
+            .split-right .split-inner { max-width: 100%; margin: 0; }
+            .tiers-grid { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .metric-item:nth-child(2)::after { display: none; }
+            .exp-grid { grid-template-columns: 1fr; }
+            .services-grid { grid-template-columns: 1fr; }
+            .nav-dots { display: none; }
+        }
+
+        @media (max-width: 600px) {
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .metric-item::after { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Navigation Dots -->
+<nav class="nav-dots" id="navDots"></nav>
+
+<!-- ============================================================
+     SLIDE 1 — TITLE
+     ============================================================ -->
+<section class="slide slide-dark slide-title split" data-slide="0">
+    <div class="split-left">
+        <div class="split-inner" style="display:flex;flex-direction:column;justify-content:center;height:100%;">
+            <div class="corner-accent corner-tl"></div>
+            <div class="reveal">
+                <div class="label" style="margin-bottom:1.5rem;">Private Membership</div>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <h1 class="display-title">TRITON<br>ONE</h1>
+            </div>
+            <div class="reveal reveal-delay-2">
+                <div class="title-subtitle">The Inner Circle</div>
+            </div>
+            <div class="reveal reveal-delay-3">
+                <div class="title-est">Est. 2019</div>
+            </div>
+        </div>
+    </div>
+    <div class="split-right" style="padding:0;">
+        <img class="title-image" src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1920&q=80" alt="Luxury interior" loading="eager">
+    </div>
+    <div class="corner-accent corner-br"></div>
+</section>
+
+<!-- ============================================================
+     SLIDE 2 — PHILOSOPHY
+     ============================================================ -->
+<section class="slide slide-cream" data-slide="1">
+    <div class="slide-content">
+        <div class="slide-inner" style="text-align:center;">
+            <div class="reveal">
+                <span class="quote-marks">&ldquo;</span>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <p class="quote-text">Access is not bought. It is earned, curated, and deeply personal.</p>
+            </div>
+            <div class="reveal reveal-delay-2">
+                <div class="gold-line-center"></div>
+            </div>
+            <div class="reveal reveal-delay-3">
+                <p class="quote-attr">The Triton One Promise</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 3 — MEMBERSHIP TIERS
+     ============================================================ -->
+<section class="slide slide-dark" data-slide="2">
+    <div class="slide-content">
+        <div class="slide-inner">
+            <div class="reveal">
+                <div class="label">Membership</div>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <h2 class="section-title" style="margin-top:0.75rem;">Three tiers. One standard.</h2>
+            </div>
+            <div class="tiers-grid">
+                <!-- Gold -->
+                <div class="tier-card reveal reveal-delay-2">
+                    <svg class="tier-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <polygon points="16,2 20,12 31,12 22,19 25,30 16,23 7,30 10,19 1,12 12,12"/>
+                    </svg>
+                    <div class="tier-name">Gold</div>
+                    <div class="tier-price">$250,000 / Year</div>
+                    <ul class="tier-features">
+                        <li>Annual access to 2 Triton events</li>
+                        <li>Dedicated personal host</li>
+                        <li>Priority seating arrangements</li>
+                        <li>Member networking events</li>
+                    </ul>
+                </div>
+                <!-- Platinum -->
+                <div class="tier-card reveal reveal-delay-3">
+                    <svg class="tier-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M16 2 L30 16 L16 30 L2 16 Z"/>
+                        <path d="M16 8 L24 16 L16 24 L8 16 Z"/>
+                    </svg>
+                    <div class="tier-name">Platinum</div>
+                    <div class="tier-price">$500,000 / Year</div>
+                    <ul class="tier-features">
+                        <li>Access to all Triton events</li>
+                        <li>24/7 concierge service</li>
+                        <li>Private table reservations</li>
+                        <li>+1 guest privileges at all events</li>
+                    </ul>
+                </div>
+                <!-- Black -->
+                <div class="tier-card reveal reveal-delay-4">
+                    <svg class="tier-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M16 2 C16 2 6 8 6 16 C6 22 10 28 16 30 C22 28 26 22 26 16 C26 8 16 2 16 2Z"/>
+                        <path d="M12 14 L16 10 L20 14"/>
+                        <path d="M12 20 L16 16 L20 20"/>
+                    </svg>
+                    <div class="tier-name">Black</div>
+                    <div class="tier-price">By Invitation Only</div>
+                    <ul class="tier-features">
+                        <li>Unlimited global event access</li>
+                        <li>Private jet coordination</li>
+                        <li>Bespoke luxury experiences</li>
+                        <li>Founding member privileges</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 4 — THE NETWORK
+     ============================================================ -->
+<section class="slide slide-soft" data-slide="3">
+    <div class="slide-content">
+        <div class="slide-inner" style="text-align:center;">
+            <div class="reveal">
+                <div class="label">The Network</div>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <h2 class="section-title" style="margin-top:0.75rem;">462 members across 38 countries.</h2>
+            </div>
+            <div class="metrics-grid reveal reveal-delay-2">
+                <div class="metric-item">
+                    <div class="metric-value"><span class="counter" data-target="462">0</span></div>
+                    <div class="metric-label">Active Members</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value"><span class="counter" data-target="38">0</span></div>
+                    <div class="metric-label">Countries</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">$<span class="counter" data-target="180">0</span><span class="metric-suffix">B+</span></div>
+                    <div class="metric-label">Combined Net Worth</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value"><span class="counter" data-target="94">0</span><span class="metric-suffix">%</span></div>
+                    <div class="metric-label">Renewal Rate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 5 — EXPERIENCES
+     ============================================================ -->
+<section class="slide slide-cream" data-slide="4">
+    <div class="slide-content">
+        <div class="slide-inner">
+            <div class="reveal">
+                <div class="label">Experiences</div>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <h2 class="section-title" style="margin-top:0.75rem;color:var(--text-dark);">Curated, not programmed.</h2>
+            </div>
+            <div class="exp-grid">
+                <!-- Private Final Tables -->
+                <div class="exp-item reveal reveal-delay-2">
+                    <svg class="exp-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <rect x="4" y="6" width="16" height="24" rx="2"/>
+                        <rect x="16" y="6" width="16" height="24" rx="2"/>
+                        <path d="M10 12 L10 18 L14 15Z" fill="currentColor" opacity="0.3"/>
+                        <circle cx="26" cy="24" r="3"/>
+                    </svg>
+                    <div>
+                        <div class="exp-title">Private Final Tables</div>
+                        <div class="exp-desc">Exclusive sit-and-go events with $500K+ buy-ins, reserved for members only.</div>
+                    </div>
+                </div>
+                <!-- Chef's Table -->
+                <div class="exp-item reveal reveal-delay-3">
+                    <svg class="exp-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M18 6 C18 6 8 6 8 14 C8 18 12 20 14 20 L14 30 L22 30 L22 20 C24 20 28 18 28 14 C28 6 18 6 18 6Z"/>
+                        <line x1="18" y1="20" x2="18" y2="30"/>
+                    </svg>
+                    <div>
+                        <div class="exp-title">Chef's Table</div>
+                        <div class="exp-desc">Michelin-star dining experiences curated at every Triton Poker destination.</div>
+                    </div>
+                </div>
+                <!-- The Residence -->
+                <div class="exp-item reveal reveal-delay-4">
+                    <svg class="exp-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M14 30 L14 20 C14 17 18 14 18 14 C18 14 22 17 22 20 L22 30"/>
+                        <rect x="6" y="12" width="24" height="18" rx="1"/>
+                        <path d="M6 12 L18 4 L30 12"/>
+                    </svg>
+                    <div>
+                        <div class="exp-title">The Residence</div>
+                        <div class="exp-desc">Private villa and penthouse accommodation arranged at each event location.</div>
+                    </div>
+                </div>
+                <!-- Cultural Journeys -->
+                <div class="exp-item reveal reveal-delay-5">
+                    <svg class="exp-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <circle cx="18" cy="18" r="13"/>
+                        <ellipse cx="18" cy="18" rx="6" ry="13"/>
+                        <line x1="5" y1="12" x2="31" y2="12"/>
+                        <line x1="5" y1="24" x2="31" y2="24"/>
+                    </svg>
+                    <div>
+                        <div class="exp-title">Cultural Journeys</div>
+                        <div class="exp-desc">Guided tours and local immersion experiences at each global destination.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 6 — GLOBAL CALENDAR
+     ============================================================ -->
+<section class="slide slide-dark" data-slide="5">
+    <div class="slide-content">
+        <div class="slide-inner">
+            <div class="reveal">
+                <div class="label">Calendar</div>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <h2 class="section-title" style="margin-top:0.75rem;">Your year, elevated.</h2>
+            </div>
+            <div class="timeline">
+                <div class="timeline-item reveal reveal-delay-2">
+                    <div class="timeline-month">January</div>
+                    <div class="timeline-location">Jeju, South Korea</div>
+                    <div class="timeline-event">New Year Invitational</div>
+                </div>
+                <div class="timeline-item reveal reveal-delay-3">
+                    <div class="timeline-month">April</div>
+                    <div class="timeline-location">Montenegro</div>
+                    <div class="timeline-event">Spring Series</div>
+                </div>
+                <div class="timeline-item reveal reveal-delay-4">
+                    <div class="timeline-month">July</div>
+                    <div class="timeline-location">London, England</div>
+                    <div class="timeline-event">Summer Championship</div>
+                </div>
+                <div class="timeline-item reveal reveal-delay-5">
+                    <div class="timeline-month">October</div>
+                    <div class="timeline-location">Macau, China</div>
+                    <div class="timeline-event">Asia Grand Final</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 7 — CONCIERGE
+     ============================================================ -->
+<section class="slide slide-dark split" data-slide="6" style="padding:0;">
+    <div class="split-left" style="background:var(--bg-dark);">
+        <div class="split-inner">
+            <div class="reveal">
+                <div class="label">Concierge</div>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <h2 class="section-title" style="margin-top:0.75rem;">One call.<br>Anything.</h2>
+            </div>
+            <div class="reveal reveal-delay-2">
+                <p class="body-text" style="color:var(--text-light);max-width:380px;">Your dedicated concierge handles every detail, from the moment you decide to travel until you return home.</p>
+            </div>
+        </div>
+    </div>
+    <div class="split-right" style="background:var(--bg-cream);padding:var(--slide-padding);">
+        <div class="split-inner">
+            <div class="services-grid">
+                <div class="service-item reveal reveal-delay-2">
+                    <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M3 12 L12 3 L21 12 L21 21 L3 21 Z"/>
+                        <path d="M9 21 L9 15 L15 15 L15 21"/>
+                    </svg>
+                    <span class="service-label" style="color:var(--text-dark);">Travel</span>
+                </div>
+                <div class="service-item reveal reveal-delay-3">
+                    <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 2 L12 6 M12 18 L12 22 M2 12 L6 12 M18 12 L22 12"/>
+                        <path d="M4.93 4.93 L7.76 7.76 M16.24 16.24 L19.07 19.07"/>
+                        <path d="M4.93 19.07 L7.76 16.24 M16.24 7.76 L19.07 4.93"/>
+                    </svg>
+                    <span class="service-label" style="color:var(--text-dark);">Dining</span>
+                </div>
+                <div class="service-item reveal reveal-delay-3">
+                    <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M12 2 C6.48 2 2 6 2 11 C2 16 6 22 12 22 C18 22 22 16 22 11 C22 6 17.52 2 12 2Z"/>
+                        <path d="M8 11 L11 14 L16 9"/>
+                    </svg>
+                    <span class="service-label" style="color:var(--text-dark);">Entertainment</span>
+                </div>
+                <div class="service-item reveal reveal-delay-4">
+                    <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M12 22 C12 22 4 16 4 10 C4 5 8 2 12 2 C16 2 20 5 20 10 C20 16 12 22 12 22Z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    <span class="service-label" style="color:var(--text-dark);">Wellness</span>
+                </div>
+                <div class="service-item reveal reveal-delay-4">
+                    <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <rect x="3" y="11" width="18" height="10" rx="2"/>
+                        <path d="M7 11 L7 7 C7 4.24 9.24 2 12 2 C14.76 2 17 4.24 17 7 L17 11"/>
+                    </svg>
+                    <span class="service-label" style="color:var(--text-dark);">Security</span>
+                </div>
+                <div class="service-item reveal reveal-delay-5">
+                    <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <rect x="2" y="3" width="20" height="18" rx="2"/>
+                        <line x1="2" y1="9" x2="22" y2="9"/>
+                        <line x1="6" y1="15" x2="12" y2="15"/>
+                    </svg>
+                    <span class="service-label" style="color:var(--text-dark);">Financial Advisory</span>
+                </div>
+            </div>
+            <div class="concierge-tagline reveal reveal-delay-6" style="color:var(--gold);">24/7 dedicated concierge for every member</div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 8 — TESTIMONIAL
+     ============================================================ -->
+<section class="slide slide-dark" data-slide="7">
+    <div class="slide-content">
+        <div class="slide-inner" style="text-align:center;">
+            <div class="reveal">
+                <span class="quote-marks" style="color:var(--gold);">&ldquo;</span>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <p class="testimonial-quote">Triton One isn't a membership. It's a way of life. The people, the events, the attention to detail — nothing else comes close.</p>
+            </div>
+            <div class="reveal reveal-delay-2">
+                <div class="gold-line-center"></div>
+            </div>
+            <div class="reveal reveal-delay-3">
+                <p class="testimonial-attr">— Member since 2020, Hong Kong</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 9 — APPLICATION
+     ============================================================ -->
+<section class="slide slide-cream" data-slide="8">
+    <div class="slide-content">
+        <div class="slide-inner">
+            <div class="reveal" style="text-align:center;">
+                <div class="label">Process</div>
+            </div>
+            <div class="reveal reveal-delay-1" style="text-align:center;">
+                <h2 class="section-title" style="margin-top:0.75rem;color:var(--text-dark);">The application.</h2>
+            </div>
+            <div class="steps" style="max-width:650px;margin:var(--content-gap) auto 0;">
+                <div class="step reveal reveal-delay-2">
+                    <div class="step-number">1</div>
+                    <div class="step-text">
+                        <div class="step-title" style="color:var(--text-dark);">Nomination</div>
+                        <div class="step-desc">Nomination by an existing member or direct invitation from Triton.</div>
+                    </div>
+                </div>
+                <div class="step reveal reveal-delay-3">
+                    <div class="step-number">2</div>
+                    <div class="step-text">
+                        <div class="step-title" style="color:var(--text-dark);">Application Review</div>
+                        <div class="step-desc">Comprehensive review by the membership committee. Typically 2-4 weeks.</div>
+                    </div>
+                </div>
+                <div class="step reveal reveal-delay-4">
+                    <div class="step-number">3</div>
+                    <div class="step-text">
+                        <div class="step-title" style="color:var(--text-dark);">Personal Interview</div>
+                        <div class="step-desc">A private conversation with the membership committee, in person or virtual.</div>
+                    </div>
+                </div>
+                <div class="step reveal reveal-delay-5">
+                    <div class="step-number">4</div>
+                    <div class="step-text">
+                        <div class="step-title" style="color:var(--text-dark);">Welcome & Onboarding</div>
+                        <div class="step-desc">Your bespoke onboarding experience and introduction to the Triton One community.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal reveal-delay-6">
+                <div class="waitlist-note">Current waitlist: 6–8 months</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 10 — CLOSING
+     ============================================================ -->
+<section class="slide slide-dark" data-slide="9">
+    <div class="closing-bg">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1920&q=80" alt="" loading="lazy">
+    </div>
+    <div class="corner-accent corner-tl"></div>
+    <div class="corner-accent corner-tr"></div>
+    <div class="corner-accent corner-bl"></div>
+    <div class="corner-accent corner-br"></div>
+    <div class="slide-content">
+        <div class="closing-content">
+            <div class="reveal">
+                <h2 class="closing-title">TRITON ONE</h2>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <p class="closing-tagline">By invitation only.</p>
+            </div>
+            <div class="reveal reveal-delay-2">
+                <p class="closing-email">membership@tritonone.com</p>
+            </div>
+            <div class="reveal reveal-delay-3">
+                <a href="mailto:membership@tritonone.com" class="cta-btn">Begin Your Application</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    /* ===========================================
+       INTERSECTION OBSERVER — REVEAL ANIMATIONS
+       =========================================== */
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    /* ===========================================
+       NAVIGATION DOTS
+       =========================================== */
+    const slides = document.querySelectorAll('.slide');
+    const navDots = document.getElementById('navDots');
+    const totalSlides = slides.length;
+
+    slides.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'nav-dot';
+        dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+        dot.addEventListener('click', () => {
+            slides[i].scrollIntoView({ behavior: 'smooth' });
+        });
+        navDots.appendChild(dot);
+    });
+
+    const dots = document.querySelectorAll('.nav-dot');
+
+    /* ===========================================
+       ACTIVE SLIDE TRACKING + PROGRESS BAR
+       =========================================== */
+    const progressBar = document.getElementById('progressBar');
+
+    const slideObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const idx = Array.from(slides).indexOf(entry.target);
+                dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+
+                // Progress
+                const pct = ((idx + 1) / totalSlides) * 100;
+                progressBar.style.width = pct + '%';
+
+                // Trigger counters on metrics slide
+                if (idx === 3) animateCounters();
+            }
+        });
+    }, { threshold: 0.5 });
+
+    slides.forEach(s => slideObserver.observe(s));
+
+    /* ===========================================
+       KEYBOARD NAVIGATION
+       =========================================== */
+    let currentSlide = 0;
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                slides[currentSlide].scrollIntoView({ behavior: 'smooth' });
+            }
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+            e.preventDefault();
+            if (currentSlide > 0) {
+                currentSlide--;
+                slides[currentSlide].scrollIntoView({ behavior: 'smooth' });
+            }
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            currentSlide = 0;
+            slides[0].scrollIntoView({ behavior: 'smooth' });
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            currentSlide = totalSlides - 1;
+            slides[totalSlides - 1].scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+
+    // Keep currentSlide in sync with scroll
+    const currentObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                currentSlide = Array.from(slides).indexOf(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+
+    slides.forEach(s => currentObserver.observe(s));
+
+    /* ===========================================
+       ANIMATED COUNTERS
+       =========================================== */
+    let countersAnimated = false;
+
+    function animateCounters() {
+        if (countersAnimated) return;
+        countersAnimated = true;
+
+        document.querySelectorAll('.counter').forEach(el => {
+            const target = parseInt(el.dataset.target);
+            const duration = 1800;
+            const start = performance.now();
+
+            function update(now) {
+                const elapsed = now - start;
+                const progress = Math.min(elapsed / duration, 1);
+                // Ease out cubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(target * eased);
+                if (progress < 1) requestAnimationFrame(update);
+            }
+
+            requestAnimationFrame(update);
+        });
+    }
+
+    /* ===========================================
+       NAV DOT THEME — adapt to slide bg
+       =========================================== */
+    // Dots stay gold-themed on all backgrounds, no changes needed.
+
+    /* Initial state */
+    if (dots.length) dots[0].classList.add('active');
+    progressBar.style.width = (100 / totalSlides) + '%';
+</script>
+
+</body>
+</html>

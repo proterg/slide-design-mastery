@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meridian AI — Series B</title>
+
+    <!-- Fonts: Roboto Condensed for massive headlines, Inter for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700;900&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           THEME — Meridian AI: Dark Cinematic
+           Inspired by Luis Urrutia's cinematic slide design
+           =========================================== */
+        :root {
+            /* Colors */
+            --bg-deep: #04060e;
+            --bg-primary: #080c1a;
+            --bg-card: rgba(255,255,255,0.04);
+            --bg-card-hover: rgba(255,255,255,0.08);
+            --text-primary: #f0f2f5;
+            --text-secondary: rgba(240,242,245,0.5);
+            --text-dim: rgba(240,242,245,0.25);
+            --accent: #00e5a0;
+            --accent-bright: #00ffb4;
+            --accent-glow: rgba(0,229,160,0.15);
+            --accent-secondary: #6c63ff;
+            --accent-warm: #ff6b6b;
+            --gradient-accent: linear-gradient(135deg, #00e5a0, #00b4d8);
+            --gradient-hero: linear-gradient(135deg, #6c63ff, #00e5a0);
+
+            /* Typography */
+            --font-display: 'Roboto Condensed', sans-serif;
+            --font-heading: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --title-size: clamp(3.5rem, 10vw, 9rem);
+            --h1-size: clamp(2.5rem, 7vw, 6rem);
+            --h2-size: clamp(2rem, 5vw, 4rem);
+            --h3-size: clamp(1rem, 2vw, 1.5rem);
+            --body-size: clamp(0.8rem, 1.3vw, 1.1rem);
+            --small-size: clamp(0.65rem, 0.9vw, 0.85rem);
+            --metric-size: clamp(3rem, 8vw, 7rem);
+
+            /* Spacing */
+            --slide-padding: clamp(2rem, 5vw, 5rem);
+            --content-gap: clamp(1rem, 2.5vw, 2.5rem);
+
+            /* Animation */
+            --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-dramatic: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --dur-fast: 0.4s;
+            --dur-normal: 0.7s;
+            --dur-slow: 1.2s;
+        }
+
+        /* ===========================================
+           RESET & BASE
+           =========================================== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            height: 100%;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            height: 100%;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===========================================
+           SLIDE SYSTEM — Each slide = exact viewport
+           =========================================== */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            padding: var(--slide-padding);
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ===========================================
+           SLIDE-INNER — Max-width wrapper for breathing room
+           =========================================== */
+        .slide-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+        }
+
+        /* ===========================================
+           BACKGROUND EFFECTS
+           =========================================== */
+        .bg-gradient-mesh {
+            background:
+                radial-gradient(ellipse at 15% 85%, rgba(0,229,160,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 85% 15%, rgba(108,99,255,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(0,180,216,0.04) 0%, transparent 60%),
+                var(--bg-deep);
+        }
+
+        .bg-grid {
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* Full-bleed background image */
+        .bg-photo {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            z-index: 0;
+        }
+
+        .bg-photo-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        /* Floating orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb-1 { width: 500px; height: 500px; background: rgba(0,229,160,0.12); top: -10%; right: -5%; }
+        .orb-2 { width: 400px; height: 400px; background: rgba(108,99,255,0.1); bottom: -15%; left: -5%; }
+        .orb-3 { width: 300px; height: 300px; background: rgba(0,180,216,0.08); top: 30%; left: 60%; }
+
+        /* Noise overlay for texture */
+        .slide::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.4;
+        }
+
+        /* ===========================================
+           SVG ICON STYLING
+           =========================================== */
+        .icon-svg {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-svg svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .product-card-icon .icon-svg svg {
+            width: clamp(20px, 2vw, 24px);
+            height: clamp(20px, 2vw, 24px);
+        }
+
+        .product-card-icon.green .icon-svg svg { stroke: var(--accent); }
+        .product-card-icon.purple .icon-svg svg { stroke: var(--accent-secondary); }
+        .product-card-icon.blue .icon-svg svg { stroke: #00b4d8; }
+
+        .metric-icon {
+            margin-bottom: clamp(6px, 1vh, 12px);
+        }
+
+        .metric-icon svg {
+            width: 28px;
+            height: 28px;
+            opacity: 0.5;
+        }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        .display-title {
+            font-family: var(--font-display);
+            font-size: var(--title-size);
+            font-weight: 900;
+            line-height: 0.9;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: var(--h1-size);
+            font-weight: 900;
+            line-height: 0.95;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .slide-heading {
+            font-family: var(--font-heading);
+            font-size: var(--h2-size);
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        .label {
+            font-family: var(--font-heading);
+            font-size: var(--small-size);
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .body-text {
+            font-size: var(--body-size);
+            line-height: 1.6;
+            color: var(--text-secondary);
+            max-width: 600px;
+        }
+
+        /* Text gradient fill */
+        .text-gradient {
+            background: var(--gradient-hero);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-accent { color: var(--accent); }
+
+        /* ===========================================
+           REVEAL ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity var(--dur-normal) var(--ease-expo),
+                        transform var(--dur-normal) var(--ease-expo);
+        }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.92);
+            transition: opacity var(--dur-normal) var(--ease-expo),
+                        transform var(--dur-slow) var(--ease-expo);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-60px);
+            transition: opacity var(--dur-normal) var(--ease-expo),
+                        transform var(--dur-normal) var(--ease-expo);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(60px);
+            transition: opacity var(--dur-normal) var(--ease-expo),
+                        transform var(--dur-normal) var(--ease-expo);
+        }
+
+        .reveal-blur {
+            opacity: 0;
+            filter: blur(12px);
+            transform: translateY(20px);
+            transition: opacity var(--dur-slow) var(--ease-expo),
+                        filter var(--dur-slow) var(--ease-expo),
+                        transform var(--dur-slow) var(--ease-expo);
+        }
+
+        .slide.visible .reveal,
+        .slide.visible .reveal-scale,
+        .slide.visible .reveal-left,
+        .slide.visible .reveal-right,
+        .slide.visible .reveal-blur {
+            opacity: 1;
+            transform: translateY(0) translateX(0) scale(1);
+            filter: blur(0);
+        }
+
+        /* Stagger delays */
+        .d1 { transition-delay: 0.1s !important; }
+        .d2 { transition-delay: 0.2s !important; }
+        .d3 { transition-delay: 0.3s !important; }
+        .d4 { transition-delay: 0.4s !important; }
+        .d5 { transition-delay: 0.5s !important; }
+        .d6 { transition-delay: 0.6s !important; }
+        .d7 { transition-delay: 0.7s !important; }
+        .d8 { transition-delay: 0.8s !important; }
+
+        /* ===========================================
+           PROGRESS BAR
+           =========================================== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--gradient-accent);
+            z-index: 1000;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* ===========================================
+           NAV DOTS
+           =========================================== */
+        .nav-dots {
+            position: fixed;
+            right: clamp(12px, 2vw, 24px);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s var(--ease-expo);
+            padding: 0;
+        }
+
+        .nav-dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+            transform: scale(1.4);
+        }
+
+        .nav-dot:hover { background: rgba(255,255,255,0.4); }
+
+        /* ===========================================
+           SLIDE 1: TITLE — Cinematic Hero
+           =========================================== */
+        .title-slide {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: var(--bg-deep);
+        }
+
+        .title-slide .slide-content {
+            align-items: center;
+            gap: clamp(1rem, 2vh, 2rem);
+        }
+
+        .title-slide .slide-inner {
+            align-items: center;
+            gap: clamp(1rem, 2vh, 2rem);
+        }
+
+        /* Massive text mask effect */
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(5rem, 18vw, 16rem);
+            font-weight: 900;
+            line-height: 0.85;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #00e5a0 0%, #00b4d8 30%, #6c63ff 60%, #ff6b6b 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+        }
+
+        /* Glow behind title */
+        .hero-title::before {
+            content: 'MERIDIAN';
+            position: absolute;
+            inset: 0;
+            font-family: inherit;
+            font-size: inherit;
+            line-height: inherit;
+            letter-spacing: inherit;
+            text-transform: inherit;
+            background: linear-gradient(135deg, #00e5a0, #6c63ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: blur(40px);
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-heading);
+            font-size: clamp(1rem, 2.5vw, 2rem);
+            font-weight: 300;
+            color: var(--text-secondary);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+        }
+
+        .hero-tagline {
+            font-size: var(--body-size);
+            color: var(--text-dim);
+            margin-top: clamp(0.5rem, 1vh, 1rem);
+        }
+
+        .hero-divider {
+            width: 60px;
+            height: 2px;
+            background: var(--gradient-accent);
+            border-radius: 1px;
+        }
+
+        /* Animated background particles */
+        #particles-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===========================================
+           SLIDE 2: THE PROBLEM — Dramatic Statement
+           =========================================== */
+        .problem-slide {
+            background: var(--bg-deep);
+        }
+
+        .problem-slide .slide-inner {
+            gap: var(--content-gap);
+            max-width: 1200px;
+        }
+
+        .problem-number {
+            font-family: var(--font-display);
+            font-size: clamp(8rem, 20vw, 18rem);
+            font-weight: 900;
+            line-height: 0.8;
+            color: rgba(255,255,255,0.03);
+            position: absolute;
+            right: var(--slide-padding);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .problem-photo {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 45%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .problem-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.15;
+            filter: saturate(0.3);
+        }
+
+        .problem-photo::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, var(--bg-deep) 0%, transparent 30%, transparent 70%, var(--bg-deep) 100%);
+        }
+
+        .stat-highlight {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: 0.02em;
+        }
+
+        /* ===========================================
+           SLIDE 3: SOLUTION — Split Layout
+           =========================================== */
+        .solution-slide .slide-content {
+            flex-direction: row;
+            align-items: center;
+            gap: clamp(2rem, 5vw, 5rem);
+        }
+
+        .solution-slide .slide-inner {
+            flex-direction: row;
+            align-items: center;
+            gap: clamp(2rem, 5vw, 5rem);
+        }
+
+        .solution-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.8rem, 1.5vh, 1.5rem);
+        }
+
+        .solution-right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Dashboard mockup SVG container */
+        .dashboard-visual {
+            width: min(100%, 440px);
+            aspect-ratio: 4/3;
+            position: relative;
+        }
+
+        .dashboard-visual svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .feature-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: clamp(6px, 0.8vh, 10px) clamp(12px, 1.5vw, 18px);
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 100px;
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-pill .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .feature-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: clamp(6px, 0.8vw, 10px);
+        }
+
+        /* ===========================================
+           SLIDE 4: METRICS — Big Number Display
+           =========================================== */
+        .metrics-slide .slide-inner {
+            gap: clamp(1.5rem, 3vh, 3rem);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(1rem, 2vw, 2rem);
+        }
+
+        .metric-card {
+            padding: clamp(1.2rem, 2.5vh, 2.5rem) clamp(1rem, 2vw, 2rem);
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s var(--ease-expo);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient-accent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .metric-card:hover::before { opacity: 1; }
+        .metric-card:hover { background: var(--bg-card-hover); transform: translateY(-4px); }
+
+        .metric-value {
+            font-family: var(--font-display);
+            font-size: var(--metric-size);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: 0.02em;
+        }
+
+        .metric-label {
+            font-family: var(--font-heading);
+            font-size: var(--body-size);
+            color: var(--text-secondary);
+            margin-top: clamp(4px, 0.5vh, 8px);
+        }
+
+        .metric-delta {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: var(--small-size);
+            font-weight: 600;
+            color: var(--accent);
+            margin-top: clamp(6px, 1vh, 12px);
+            padding: 4px 10px;
+            background: var(--accent-glow);
+            border-radius: 100px;
+        }
+
+        /* ===========================================
+           SLIDE 5: GROWTH — Visual Chart
+           =========================================== */
+        .growth-slide .slide-inner {
+            gap: clamp(1.5rem, 3vh, 3rem);
+        }
+
+        .chart-container {
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            gap: clamp(6px, 1.2vw, 16px);
+            padding: clamp(1rem, 2vh, 2rem) 0;
+            max-height: 55vh;
+            position: relative;
+        }
+
+        .chart-bar-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(4px, 0.6vh, 8px);
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .chart-bar {
+            width: 100%;
+            border-radius: 8px 8px 4px 4px;
+            position: relative;
+            min-height: 4px;
+            transform-origin: bottom;
+            transform: scaleY(0);
+            transition: transform 1.2s var(--ease-expo);
+        }
+
+        .slide.visible .chart-bar { transform: scaleY(1); }
+
+        .chart-bar-q1 { background: linear-gradient(to top, rgba(0,229,160,0.3), rgba(0,229,160,0.6)); }
+        .chart-bar-q2 { background: linear-gradient(to top, rgba(0,229,160,0.4), rgba(0,229,160,0.7)); }
+        .chart-bar-q3 { background: linear-gradient(to top, rgba(0,229,160,0.5), rgba(0,229,160,0.8)); }
+        .chart-bar-q4 { background: linear-gradient(to top, rgba(0,229,160,0.7), var(--accent)); box-shadow: 0 0 30px var(--accent-glow); }
+
+        .chart-label {
+            font-size: var(--small-size);
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .chart-value {
+            font-family: var(--font-heading);
+            font-size: var(--small-size);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-gridline {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255,255,255,0.04);
+        }
+
+        .growth-footnote {
+            display: flex;
+            gap: clamp(1rem, 3vw, 3rem);
+            font-size: var(--small-size);
+            color: var(--text-dim);
+        }
+
+        .growth-footnote span { color: var(--accent); font-weight: 600; }
+
+        /* ===========================================
+           SLIDE 6: CUSTOMERS — Netflix Card Grid
+           =========================================== */
+        .customers-slide .slide-inner {
+            gap: clamp(1.2rem, 2.5vh, 2.5rem);
+        }
+
+        .customer-row-label {
+            font-family: var(--font-heading);
+            font-size: var(--body-size);
+            font-weight: 600;
+            margin-bottom: clamp(4px, 0.5vh, 8px);
+        }
+
+        .customer-row {
+            display: flex;
+            gap: clamp(8px, 1vw, 14px);
+            overflow: hidden;
+        }
+
+        .customer-card {
+            flex: 0 0 calc(20% - 12px);
+            aspect-ratio: 16/10;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(4px, 0.5vh, 8px);
+            padding: clamp(8px, 1vh, 16px);
+            transition: all 0.4s var(--ease-expo);
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .customer-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0,229,160,0.05), rgba(108,99,255,0.05));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .customer-card:hover {
+            transform: translateY(-4px) scale(1.03);
+            border-color: rgba(0,229,160,0.2);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+        }
+
+        .customer-card:hover::after { opacity: 1; }
+
+        .customer-icon {
+            font-size: clamp(1.2rem, 2.5vw, 2rem);
+            width: clamp(32px, 4vw, 48px);
+            height: clamp(32px, 4vw, 48px);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Monogram logo styles */
+        .customer-monogram {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: clamp(0.7rem, 1.2vw, 1rem);
+            letter-spacing: 0.05em;
+        }
+
+        .customer-icon.ci-am { background: rgba(0,229,160,0.12); }
+        .customer-icon.ci-am .customer-monogram { color: var(--accent); }
+
+        .customer-icon.ci-nc { background: rgba(108,99,255,0.12); }
+        .customer-icon.ci-nc .customer-monogram { color: var(--accent-secondary); }
+
+        .customer-icon.ci-hh { background: rgba(255,107,107,0.12); }
+        .customer-icon.ci-hh .customer-monogram { color: var(--accent-warm); }
+
+        .customer-icon.ci-sb { background: rgba(0,180,216,0.12); }
+        .customer-icon.ci-sb .customer-monogram { color: #00b4d8; }
+
+        .customer-icon.ci-zm { background: rgba(255,215,0,0.12); }
+        .customer-icon.ci-zm .customer-monogram { color: #ffd700; }
+
+        .customer-icon.ci-qi { background: rgba(0,229,160,0.12); }
+        .customer-icon.ci-qi .customer-monogram { color: var(--accent); }
+
+        .customer-icon.ci-df { background: rgba(108,99,255,0.12); }
+        .customer-icon.ci-df .customer-monogram { color: var(--accent-secondary); }
+
+        .customer-icon.ci-aa { background: rgba(255,107,107,0.12); }
+        .customer-icon.ci-aa .customer-monogram { color: var(--accent-warm); }
+
+        .customer-icon.ci-ss { background: rgba(255,165,0,0.12); }
+        .customer-icon.ci-ss .customer-monogram { color: #ffa500; }
+
+        .customer-icon.ci-pl { background: rgba(0,180,216,0.12); }
+        .customer-icon.ci-pl .customer-monogram { color: #00b4d8; }
+
+        .customer-name {
+            font-family: var(--font-heading);
+            font-size: var(--small-size);
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        /* ===========================================
+           SLIDE 7: PRODUCT — Feature Cards
+           =========================================== */
+        .product-slide .slide-inner {
+            gap: clamp(1.2rem, 2.5vh, 2.5rem);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(10px, 1.5vw, 20px);
+        }
+
+        .product-card {
+            padding: clamp(1.2rem, 2vh, 2rem);
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(6px, 1vh, 12px);
+            transition: all 0.4s var(--ease-expo);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-4px);
+            border-color: rgba(0,229,160,0.15);
+        }
+
+        .product-card-icon {
+            width: clamp(36px, 4vw, 48px);
+            height: clamp(36px, 4vw, 48px);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+        }
+
+        .product-card-icon.green { background: rgba(0,229,160,0.12); }
+        .product-card-icon.purple { background: rgba(108,99,255,0.12); }
+        .product-card-icon.blue { background: rgba(0,180,216,0.12); }
+
+        .product-card h4 {
+            font-family: var(--font-heading);
+            font-size: var(--h3-size);
+            font-weight: 700;
+        }
+
+        .product-card p {
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* ===========================================
+           SLIDE 8: EXPANSION — Map Visual
+           =========================================== */
+        .expansion-slide .slide-content {
+            flex-direction: row;
+            align-items: center;
+            gap: clamp(2rem, 5vw, 5rem);
+        }
+
+        .expansion-slide .slide-inner {
+            flex-direction: row;
+            align-items: center;
+            gap: clamp(2rem, 5vw, 5rem);
+        }
+
+        .expansion-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(1rem, 2vh, 2rem);
+        }
+
+        .expansion-right {
+            flex: 1.2;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* World map SVG */
+        .world-map-visual {
+            width: min(100%, 500px);
+            aspect-ratio: 5/3;
+            position: relative;
+        }
+
+        .world-map-visual svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Glowing dots on map */
+        .map-dot-glow {
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes ping {
+            75%, 100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .region-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(6px, 1vh, 12px);
+        }
+
+        .region-item {
+            display: flex;
+            align-items: center;
+            gap: clamp(8px, 1vw, 14px);
+            font-size: var(--body-size);
+        }
+
+        .region-badge {
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-size: var(--small-size);
+            font-weight: 600;
+        }
+
+        .region-badge.live { background: rgba(0,229,160,0.15); color: var(--accent); }
+        .region-badge.new { background: rgba(255,107,107,0.15); color: var(--accent-warm); }
+
+        /* ===========================================
+           SLIDE 9: TEAM — Minimal Profiles
+           =========================================== */
+        .team-slide .slide-inner {
+            gap: clamp(1.5rem, 3vh, 3rem);
+            align-items: center;
+            text-align: center;
+        }
+
+        .team-grid {
+            display: flex;
+            gap: clamp(1rem, 2.5vw, 3rem);
+            justify-content: center;
+        }
+
+        .team-member {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(6px, 1vh, 12px);
+        }
+
+        .team-avatar {
+            width: clamp(60px, 8vw, 90px);
+            height: clamp(60px, 8vw, 90px);
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: clamp(1.1rem, 2vw, 1.6rem);
+            letter-spacing: 0.05em;
+            color: #fff;
+            transition: all 0.4s var(--ease-expo);
+        }
+
+        .team-avatar.av-jc { background: linear-gradient(135deg, #00e5a0, #00b4d8); }
+        .team-avatar.av-ap { background: linear-gradient(135deg, #6c63ff, #a855f7); }
+        .team-avatar.av-mr { background: linear-gradient(135deg, #00b4d8, #3b82f6); }
+        .team-avatar.av-sk { background: linear-gradient(135deg, #ff6b6b, #f59e0b); }
+        .team-avatar.av-do { background: linear-gradient(135deg, #14b8a6, #06b6d4); }
+
+        .team-member:hover .team-avatar {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px var(--accent-glow);
+            transform: translateY(-4px);
+        }
+
+        .team-name {
+            font-family: var(--font-heading);
+            font-size: var(--body-size);
+            font-weight: 700;
+        }
+
+        .team-role {
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+        }
+
+        .team-prev {
+            font-size: calc(var(--small-size) * 0.9);
+            color: var(--text-dim);
+        }
+
+        /* ===========================================
+           SLIDE 10: THE ASK — Bold Closing
+           =========================================== */
+        .closing-slide {
+            text-align: center;
+        }
+
+        .closing-slide .slide-inner {
+            align-items: center;
+            gap: clamp(1rem, 2vh, 2rem);
+        }
+
+        .closing-amount {
+            font-family: var(--font-display);
+            font-size: clamp(4rem, 12vw, 10rem);
+            font-weight: 900;
+            line-height: 0.9;
+            letter-spacing: 0.03em;
+            position: relative;
+        }
+
+        .closing-amount::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 4px;
+            background: var(--gradient-accent);
+            border-radius: 2px;
+        }
+
+        .closing-details {
+            display: flex;
+            gap: clamp(1.5rem, 4vw, 4rem);
+            margin-top: clamp(0.5rem, 1vh, 1rem);
+        }
+
+        .closing-detail {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .closing-detail-value {
+            font-family: var(--font-heading);
+            font-size: var(--h3-size);
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .closing-detail-label {
+            font-size: var(--small-size);
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* CTA button */
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: clamp(12px, 1.5vh, 18px) clamp(28px, 3vw, 48px);
+            background: var(--gradient-accent);
+            border: none;
+            border-radius: 100px;
+            font-family: var(--font-heading);
+            font-size: var(--body-size);
+            font-weight: 700;
+            color: var(--bg-deep);
+            cursor: pointer;
+            transition: all 0.3s var(--ease-expo);
+            text-decoration: none;
+            margin-top: clamp(0.5rem, 1vh, 1rem);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px var(--accent-glow);
+        }
+
+        .cta-button .icon-svg svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--bg-deep);
+        }
+
+        /* ===========================================
+           KEYBOARD HINT
+           =========================================== */
+        .keyboard-hint {
+            position: fixed;
+            bottom: clamp(12px, 2vh, 24px);
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: var(--small-size);
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+            opacity: 1;
+            transition: opacity 1s ease;
+        }
+
+        .keyboard-hint.hidden { opacity: 0; pointer-events: none; }
+
+        .key-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.15);
+            font-size: 10px;
+        }
+
+        /* ===========================================
+           SLIDE NUMBER
+           =========================================== */
+        .slide-number {
+            position: fixed;
+            bottom: clamp(12px, 2vh, 24px);
+            right: clamp(12px, 2vw, 24px);
+            font-family: var(--font-heading);
+            font-size: var(--small-size);
+            color: var(--text-dim);
+            z-index: 100;
+        }
+
+        .slide-number .current { color: var(--text-secondary); font-weight: 600; }
+
+        /* ===========================================
+           RESPONSIVE
+           =========================================== */
+        @media (max-width: 900px) {
+            .solution-slide .slide-inner,
+            .expansion-slide .slide-inner {
+                flex-direction: column;
+            }
+
+            .solution-right, .expansion-right {
+                display: none;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .product-grid .product-card:last-child {
+                grid-column: span 2;
+            }
+
+            .customer-card {
+                flex: 0 0 calc(33.33% - 10px);
+            }
+
+            .team-grid {
+                flex-wrap: wrap;
+            }
+
+            .problem-photo {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-grid .product-card:last-child {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-height: 650px) {
+            :root {
+                --slide-padding: clamp(1rem, 3vw, 2rem);
+                --content-gap: clamp(0.6rem, 1.5vw, 1rem);
+                --metric-size: clamp(2.5rem, 6vw, 4.5rem);
+            }
+
+            .nav-dots, .keyboard-hint { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+            html { scroll-behavior: auto; }
+            .chart-bar { transform: scaleY(1) !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progress"></div>
+
+    <!-- Nav Dots -->
+    <nav class="nav-dots" id="navDots"></nav>
+
+    <!-- Slide Number -->
+    <div class="slide-number">
+        <span class="current" id="slideNum">01</span> / <span id="slideTotal">10</span>
+    </div>
+
+    <!-- Keyboard Hint -->
+    <div class="keyboard-hint" id="keyHint">
+        <span class="key-icon">&#8593;</span>
+        <span class="key-icon">&#8595;</span>
+        <span>or scroll to navigate</span>
+    </div>
+
+    <!-- ==========================================
+         SLIDE 1: TITLE
+         ========================================== -->
+    <section class="slide title-slide" data-slide="1">
+        <!-- Full-bleed background photo -->
+        <div class="bg-photo" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80');"></div>
+        <div class="bg-photo-overlay" style="background: linear-gradient(to bottom, rgba(4,6,14,0.7) 0%, rgba(4,6,14,0.5) 40%, rgba(4,6,14,0.8) 100%);"></div>
+        <canvas id="particles-canvas"></canvas>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">Series B &mdash; Q4 2025 Results</div>
+                <div class="hero-title reveal-blur d2">MERIDIAN</div>
+                <div class="hero-subtitle reveal d3">Artificial Intelligence</div>
+                <div class="hero-divider reveal d4"></div>
+                <div class="hero-tagline reveal d5">Enterprise AI infrastructure for the next decade</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 2: THE PROBLEM
+         ========================================== -->
+    <section class="slide problem-slide bg-gradient-mesh" data-slide="2">
+        <div class="problem-number">87%</div>
+        <!-- Side accent photo -->
+        <div class="problem-photo">
+            <img src="https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=1200&q=80" alt="" loading="lazy">
+        </div>
+        <div class="orb orb-2" style="left: auto; right: -10%; bottom: auto; top: -10%;"></div>
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">The Problem</div>
+                <h2 class="section-title reveal d2" style="max-width: 700px;">
+                    Enterprise AI is <span class="text-accent">broken</span>
+                </h2>
+                <p class="body-text reveal d3" style="max-width: 540px;">
+                    87% of ML models never reach production. Teams spend 80% of their time on infrastructure, not intelligence. The gap between prototype and deployment is killing innovation.
+                </p>
+                <div class="stat-highlight text-gradient reveal d4" style="margin-top: clamp(0.5rem, 1vh, 1rem);">
+                    $4.6T opportunity lost annually
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 3: THE SOLUTION
+         ========================================== -->
+    <section class="slide solution-slide bg-gradient-mesh" data-slide="3">
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="solution-left">
+                    <div class="label reveal d1">Our Solution</div>
+                    <h2 class="section-title reveal d2">From model<br>to production<br><span class="text-accent">in minutes</span></h2>
+                    <p class="body-text reveal d3">
+                        Meridian is an end-to-end AI deployment platform that eliminates infrastructure complexity. One API. Any model. Any scale.
+                    </p>
+                    <div class="feature-pills reveal d4">
+                        <span class="feature-pill"><span class="dot"></span>Auto-scaling</span>
+                        <span class="feature-pill"><span class="dot"></span>Model Registry</span>
+                        <span class="feature-pill"><span class="dot"></span>Real-time Monitoring</span>
+                        <span class="feature-pill"><span class="dot"></span>Edge Deploy</span>
+                        <span class="feature-pill"><span class="dot"></span>SOC-2 Compliant</span>
+                    </div>
+                </div>
+                <div class="solution-right reveal-scale d5">
+                    <!-- SVG Dashboard Mockup -->
+                    <div class="dashboard-visual">
+                        <svg viewBox="0 0 440 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Window frame -->
+                            <rect x="1" y="1" width="438" height="328" rx="12" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
+                            <!-- Title bar -->
+                            <rect x="1" y="1" width="438" height="36" rx="12" fill="rgba(255,255,255,0.04)"/>
+                            <rect x="1" y="25" width="438" height="12" fill="rgba(255,255,255,0.04)"/>
+                            <!-- Window dots -->
+                            <circle cx="20" cy="18" r="4" fill="rgba(255,107,107,0.6)"/>
+                            <circle cx="34" cy="18" r="4" fill="rgba(255,215,0,0.6)"/>
+                            <circle cx="48" cy="18" r="4" fill="rgba(0,229,160,0.6)"/>
+                            <!-- Title bar text -->
+                            <rect x="170" y="13" width="100" height="10" rx="2" fill="rgba(255,255,255,0.08)"/>
+                            <!-- Sidebar -->
+                            <rect x="1" y="37" width="100" height="292" fill="rgba(255,255,255,0.02)"/>
+                            <line x1="101" y1="37" x2="101" y2="329" stroke="rgba(255,255,255,0.06)"/>
+                            <!-- Sidebar nav items -->
+                            <rect x="16" y="56" width="70" height="8" rx="2" fill="rgba(0,229,160,0.4)"/>
+                            <rect x="16" y="78" width="58" height="8" rx="2" fill="rgba(255,255,255,0.08)"/>
+                            <rect x="16" y="100" width="64" height="8" rx="2" fill="rgba(255,255,255,0.08)"/>
+                            <rect x="16" y="122" width="50" height="8" rx="2" fill="rgba(255,255,255,0.08)"/>
+                            <rect x="16" y="144" width="60" height="8" rx="2" fill="rgba(255,255,255,0.08)"/>
+                            <!-- Active indicator -->
+                            <rect x="1" y="52" width="3" height="18" rx="1" fill="var(--accent)"/>
+                            <!-- Main content area: stat cards row -->
+                            <rect x="116" y="52" width="96" height="52" rx="8" fill="rgba(0,229,160,0.06)" stroke="rgba(0,229,160,0.15)" stroke-width="0.5"/>
+                            <rect x="126" y="62" width="40" height="10" rx="2" fill="rgba(0,229,160,0.4)"/>
+                            <rect x="126" y="80" width="60" height="6" rx="2" fill="rgba(255,255,255,0.06)"/>
+
+                            <rect x="222" y="52" width="96" height="52" rx="8" fill="rgba(108,99,255,0.06)" stroke="rgba(108,99,255,0.15)" stroke-width="0.5"/>
+                            <rect x="232" y="62" width="45" height="10" rx="2" fill="rgba(108,99,255,0.4)"/>
+                            <rect x="232" y="80" width="55" height="6" rx="2" fill="rgba(255,255,255,0.06)"/>
+
+                            <rect x="328" y="52" width="96" height="52" rx="8" fill="rgba(0,180,216,0.06)" stroke="rgba(0,180,216,0.15)" stroke-width="0.5"/>
+                            <rect x="338" y="62" width="38" height="10" rx="2" fill="rgba(0,180,216,0.4)"/>
+                            <rect x="338" y="80" width="52" height="6" rx="2" fill="rgba(255,255,255,0.06)"/>
+
+                            <!-- Chart area -->
+                            <rect x="116" y="118" width="308" height="130" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/>
+                            <!-- Chart grid lines -->
+                            <line x1="130" y1="158" x2="410" y2="158" stroke="rgba(255,255,255,0.04)"/>
+                            <line x1="130" y1="188" x2="410" y2="188" stroke="rgba(255,255,255,0.04)"/>
+                            <line x1="130" y1="218" x2="410" y2="218" stroke="rgba(255,255,255,0.04)"/>
+                            <!-- Chart line (trending up) -->
+                            <polyline points="140,228 175,220 210,215 245,200 280,185 315,165 350,148 385,132 400,128" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Chart area fill -->
+                            <polygon points="140,228 175,220 210,215 245,200 280,185 315,165 350,148 385,132 400,128 400,238 140,238" fill="url(#chartGrad)" opacity="0.3"/>
+                            <defs>
+                                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.4"/>
+                                    <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Chart label -->
+                            <rect x="130" y="128" width="50" height="6" rx="2" fill="rgba(255,255,255,0.06)"/>
+
+                            <!-- Bottom data blocks -->
+                            <rect x="116" y="262" width="150" height="54" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/>
+                            <rect x="130" y="275" width="80" height="8" rx="2" fill="rgba(255,255,255,0.06)"/>
+                            <rect x="130" y="291" width="60" height="6" rx="2" fill="rgba(255,255,255,0.04)"/>
+                            <rect x="130" y="303" width="40" height="6" rx="2" fill="rgba(0,229,160,0.3)"/>
+
+                            <rect x="276" y="262" width="148" height="54" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/>
+                            <rect x="290" y="275" width="70" height="8" rx="2" fill="rgba(255,255,255,0.06)"/>
+                            <rect x="290" y="291" width="50" height="6" rx="2" fill="rgba(255,255,255,0.04)"/>
+                            <rect x="290" y="303" width="45" height="6" rx="2" fill="rgba(108,99,255,0.3)"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 4: KEY METRICS
+         ========================================== -->
+    <section class="slide metrics-slide bg-gradient-mesh bg-grid" data-slide="4">
+        <div class="orb orb-1"></div>
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">Key Metrics</div>
+                <h2 class="section-title reveal d2">The numbers<br><span class="text-accent">speak</span></h2>
+                <div class="metrics-grid">
+                    <div class="metric-card reveal d3">
+                        <div class="metric-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                        </div>
+                        <div class="metric-value text-gradient" data-count="47" data-prefix="$" data-suffix="M">$0M</div>
+                        <div class="metric-label">Annual Recurring Revenue</div>
+                        <div class="metric-delta">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="var(--accent)" stroke="none"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
+                            340% YoY
+                        </div>
+                    </div>
+                    <div class="metric-card reveal d4">
+                        <div class="metric-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <div class="metric-value text-accent" data-count="2100" data-suffix="+">0+</div>
+                        <div class="metric-label">Enterprise Customers</div>
+                        <div class="metric-delta">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="var(--accent)" stroke="none"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
+                            180% YoY
+                        </div>
+                    </div>
+                    <div class="metric-card reveal d5">
+                        <div class="metric-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                        <div class="metric-value" style="color: var(--accent-secondary);" data-count="99.97" data-suffix="%" data-decimals="2">0%</div>
+                        <div class="metric-label">Platform Uptime</div>
+                        <div class="metric-delta">SLA guaranteed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 5: REVENUE GROWTH — Bar Chart
+         ========================================== -->
+    <section class="slide growth-slide bg-gradient-mesh" data-slide="5">
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                    <div>
+                        <div class="label reveal d1">Revenue Growth</div>
+                        <h2 class="slide-heading reveal d2">Quarterly ARR Trajectory</h2>
+                    </div>
+                    <div class="reveal d3" style="text-align: right;">
+                        <div style="font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; color: var(--accent);">340%</div>
+                        <div style="font-size: var(--small-size); color: var(--text-dim);">Year-over-year</div>
+                    </div>
+                </div>
+
+                <div class="chart-container reveal d3">
+                    <div class="chart-gridline" style="bottom: 25%;"></div>
+                    <div class="chart-gridline" style="bottom: 50%;"></div>
+                    <div class="chart-gridline" style="bottom: 75%;"></div>
+
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-value">$2.1M</div>
+                        <div class="chart-bar chart-bar-q1" style="height: 8%; transition-delay: 0.3s;"></div>
+                        <div class="chart-label">Q1 '24</div>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-value">$4.8M</div>
+                        <div class="chart-bar chart-bar-q1" style="height: 16%; transition-delay: 0.4s;"></div>
+                        <div class="chart-label">Q2 '24</div>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-value">$7.2M</div>
+                        <div class="chart-bar chart-bar-q2" style="height: 24%; transition-delay: 0.5s;"></div>
+                        <div class="chart-label">Q3 '24</div>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-value">$10.8M</div>
+                        <div class="chart-bar chart-bar-q2" style="height: 32%; transition-delay: 0.6s;"></div>
+                        <div class="chart-label">Q4 '24</div>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-value">$18.5M</div>
+                        <div class="chart-bar chart-bar-q3" style="height: 52%; transition-delay: 0.7s;"></div>
+                        <div class="chart-label">Q1 '25</div>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-value">$27.3M</div>
+                        <div class="chart-bar chart-bar-q3" style="height: 68%; transition-delay: 0.8s;"></div>
+                        <div class="chart-label">Q2 '25</div>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-value">$36.1M</div>
+                        <div class="chart-bar chart-bar-q3" style="height: 82%; transition-delay: 0.9s;"></div>
+                        <div class="chart-label">Q3 '25</div>
+                    </div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-value">$47M</div>
+                        <div class="chart-bar chart-bar-q4" style="height: 100%; transition-delay: 1s;"></div>
+                        <div class="chart-label">Q4 '25</div>
+                    </div>
+                </div>
+
+                <div class="growth-footnote reveal d5">
+                    <div><span>148%</span> Net Revenue Retention</div>
+                    <div><span>13 mo</span> Average Payback Period</div>
+                    <div><span>&lt;2%</span> Gross Churn</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 6: CUSTOMERS — Netflix Card Grid
+         ========================================== -->
+    <section class="slide customers-slide bg-gradient-mesh" data-slide="6">
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div>
+                    <div class="label reveal d1">Social Proof</div>
+                    <h2 class="section-title reveal d2"><span class="text-accent">2,100+</span> companies trust Meridian</h2>
+                </div>
+
+                <div>
+                    <div class="customer-row-label reveal d3">Fortune 500</div>
+                    <div class="customer-row">
+                        <div class="customer-card reveal d3">
+                            <div class="customer-icon ci-am"><span class="customer-monogram">AM</span></div>
+                            <div class="customer-name">Apex Motors</div>
+                        </div>
+                        <div class="customer-card reveal d3" style="transition-delay: 0.35s;">
+                            <div class="customer-icon ci-nc"><span class="customer-monogram">NC</span></div>
+                            <div class="customer-name">NovaCorp</div>
+                        </div>
+                        <div class="customer-card reveal d3" style="transition-delay: 0.4s;">
+                            <div class="customer-icon ci-hh"><span class="customer-monogram">HH</span></div>
+                            <div class="customer-name">Helix Health</div>
+                        </div>
+                        <div class="customer-card reveal d3" style="transition-delay: 0.45s;">
+                            <div class="customer-icon ci-sb"><span class="customer-monogram">SB</span></div>
+                            <div class="customer-name">Stratos Bank</div>
+                        </div>
+                        <div class="customer-card reveal d3" style="transition-delay: 0.5s;">
+                            <div class="customer-icon ci-zm"><span class="customer-monogram">ZM</span></div>
+                            <div class="customer-name">Zenith Media</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="customer-row-label reveal d5">High-Growth Tech</div>
+                    <div class="customer-row">
+                        <div class="customer-card reveal d5" style="transition-delay: 0.55s;">
+                            <div class="customer-icon ci-qi"><span class="customer-monogram">Qi</span></div>
+                            <div class="customer-name">Quantum.io</div>
+                        </div>
+                        <div class="customer-card reveal d5" style="transition-delay: 0.6s;">
+                            <div class="customer-icon ci-df"><span class="customer-monogram">DF</span></div>
+                            <div class="customer-name">DataForge</div>
+                        </div>
+                        <div class="customer-card reveal d5" style="transition-delay: 0.65s;">
+                            <div class="customer-icon ci-aa"><span class="customer-monogram">Ar</span></div>
+                            <div class="customer-name">Arclight AI</div>
+                        </div>
+                        <div class="customer-card reveal d5" style="transition-delay: 0.7s;">
+                            <div class="customer-icon ci-ss"><span class="customer-monogram">SS</span></div>
+                            <div class="customer-name">SolarStack</div>
+                        </div>
+                        <div class="customer-card reveal d5" style="transition-delay: 0.75s;">
+                            <div class="customer-icon ci-pl"><span class="customer-monogram">PL</span></div>
+                            <div class="customer-name">Prism Labs</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 7: PRODUCT SUITE
+         ========================================== -->
+    <section class="slide product-slide bg-gradient-mesh bg-grid" data-slide="7">
+        <div class="orb orb-3"></div>
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div>
+                    <div class="label reveal d1">Platform</div>
+                    <h2 class="section-title reveal d2">The Meridian <span class="text-accent">Stack</span></h2>
+                </div>
+                <div class="product-grid">
+                    <div class="product-card reveal d3">
+                        <div class="product-card-icon green">
+                            <span class="icon-svg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span>
+                        </div>
+                        <h4>Deploy Engine</h4>
+                        <p>One-click deployment to any cloud. Auto-scaling, zero-downtime rollbacks, canary releases built in.</p>
+                    </div>
+                    <div class="product-card reveal d4">
+                        <div class="product-card-icon purple">
+                            <span class="icon-svg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg></span>
+                        </div>
+                        <h4>Model Registry</h4>
+                        <p>Version control for ML models. Track lineage, compare performance, and govern access across teams.</p>
+                    </div>
+                    <div class="product-card reveal d5">
+                        <div class="product-card-icon blue">
+                            <span class="icon-svg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                        </div>
+                        <h4>Observe</h4>
+                        <p>Real-time model monitoring. Detect drift, latency spikes, and anomalies before your users do.</p>
+                    </div>
+                    <div class="product-card reveal d6">
+                        <div class="product-card-icon green">
+                            <span class="icon-svg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg></span>
+                        </div>
+                        <h4>Edge Runtime</h4>
+                        <p>Run inference at the edge with &lt;10ms latency. Optimized for mobile, IoT, and on-prem environments.</p>
+                    </div>
+                    <div class="product-card reveal d7">
+                        <div class="product-card-icon purple">
+                            <span class="icon-svg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                        </div>
+                        <h4>Governance</h4>
+                        <p>SOC-2, HIPAA, GDPR compliant out of the box. Role-based access, audit trails, data residency controls.</p>
+                    </div>
+                    <div class="product-card reveal d8">
+                        <div class="product-card-icon blue">
+                            <span class="icon-svg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3z"/></svg></span>
+                        </div>
+                        <h4>Meridian Copilot</h4>
+                        <p>AI-powered ops assistant. Natural language queries across your entire ML infrastructure.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 8: APAC EXPANSION
+         ========================================== -->
+    <section class="slide expansion-slide bg-gradient-mesh" data-slide="8">
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="expansion-left">
+                    <div class="label reveal d1">Growth Strategy</div>
+                    <h2 class="section-title reveal d2">Expanding into <span class="text-accent">APAC</span></h2>
+                    <p class="body-text reveal d3">
+                        Opening offices in Singapore, Tokyo, and Sydney. $8.5B addressable market with 42% of global AI spend shifting East by 2027.
+                    </p>
+                    <div class="region-list reveal d4">
+                        <div class="region-item">
+                            <span class="region-badge live">LIVE</span>
+                            <span>North America &mdash; 1,450 customers</span>
+                        </div>
+                        <div class="region-item">
+                            <span class="region-badge live">LIVE</span>
+                            <span>Europe &mdash; 520 customers</span>
+                        </div>
+                        <div class="region-item">
+                            <span class="region-badge new">Q2 2026</span>
+                            <span>Singapore &mdash; APAC HQ</span>
+                        </div>
+                        <div class="region-item">
+                            <span class="region-badge new">Q3 2026</span>
+                            <span>Tokyo &mdash; Japan operations</span>
+                        </div>
+                        <div class="region-item">
+                            <span class="region-badge new">Q4 2026</span>
+                            <span>Sydney &mdash; ANZ operations</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="expansion-right reveal-scale d5">
+                    <!-- SVG World Map -->
+                    <div class="world-map-visual">
+                        <svg viewBox="0 0 500 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Simplified world map continents -->
+                            <!-- North America -->
+                            <path d="M60 60 L80 50 L110 45 L130 55 L140 70 L135 90 L140 105 L130 120 L115 130 L100 140 L85 135 L75 125 L65 110 L55 95 L50 80 L55 65 Z" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+                            <!-- South America -->
+                            <path d="M110 155 L125 150 L135 160 L140 180 L138 200 L130 220 L120 240 L110 250 L100 240 L95 220 L98 200 L100 180 L105 165 Z" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+                            <!-- Europe -->
+                            <path d="M220 50 L240 45 L260 48 L275 55 L280 70 L270 80 L255 85 L240 82 L225 78 L215 68 L218 55 Z" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+                            <!-- Africa -->
+                            <path d="M230 100 L255 95 L270 105 L275 130 L270 160 L260 185 L245 200 L230 195 L220 175 L215 150 L218 125 L225 110 Z" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+                            <!-- Asia -->
+                            <path d="M280 40 L320 35 L360 40 L390 50 L410 60 L415 80 L405 95 L385 100 L360 95 L340 85 L310 80 L290 75 L275 60 Z" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+                            <!-- Southeast Asia / Islands -->
+                            <path d="M370 110 L385 108 L400 115 L410 125 L405 135 L390 138 L375 130 L368 120 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+                            <!-- Australia -->
+                            <path d="M380 190 L410 185 L435 195 L440 215 L430 230 L410 235 L390 228 L378 215 L375 200 Z" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+
+                            <!-- Connection lines (existing regions) -->
+                            <line x1="95" y1="85" x2="245" y2="65" stroke="rgba(108,99,255,0.15)" stroke-width="0.5" stroke-dasharray="4 4"/>
+
+                            <!-- Connection lines (new expansion) -->
+                            <line x1="245" y1="65" x2="382" y2="120" stroke="rgba(0,229,160,0.1)" stroke-width="0.5" stroke-dasharray="4 4"/>
+                            <line x1="245" y1="65" x2="395" y2="55" stroke="rgba(0,229,160,0.1)" stroke-width="0.5" stroke-dasharray="4 4"/>
+                            <line x1="245" y1="65" x2="415" y2="210" stroke="rgba(0,229,160,0.1)" stroke-width="0.5" stroke-dasharray="4 4"/>
+
+                            <!-- Existing region dots (purple) -->
+                            <!-- North America -->
+                            <circle cx="95" cy="85" r="6" fill="rgba(108,99,255,0.3)"/>
+                            <circle cx="95" cy="85" r="4" fill="#6c63ff"/>
+                            <circle cx="95" cy="85" r="10" fill="none" stroke="rgba(108,99,255,0.3)" stroke-width="1">
+                                <animate attributeName="r" from="6" to="16" dur="2s" repeatCount="indefinite"/>
+                                <animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite"/>
+                            </circle>
+                            <!-- Europe -->
+                            <circle cx="245" cy="65" r="6" fill="rgba(108,99,255,0.3)"/>
+                            <circle cx="245" cy="65" r="4" fill="#6c63ff"/>
+                            <circle cx="245" cy="65" r="10" fill="none" stroke="rgba(108,99,255,0.3)" stroke-width="1">
+                                <animate attributeName="r" from="6" to="16" dur="2s" repeatCount="indefinite"/>
+                                <animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite"/>
+                            </circle>
+
+                            <!-- New region dots (green, pulsing) -->
+                            <!-- Singapore -->
+                            <circle cx="382" cy="120" r="6" fill="rgba(0,229,160,0.3)"/>
+                            <circle cx="382" cy="120" r="4" fill="var(--accent)" class="map-dot-glow"/>
+                            <circle cx="382" cy="120" r="10" fill="none" stroke="rgba(0,229,160,0.4)" stroke-width="1">
+                                <animate attributeName="r" from="6" to="18" dur="2s" repeatCount="indefinite"/>
+                                <animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite"/>
+                            </circle>
+                            <!-- Tokyo -->
+                            <circle cx="395" cy="55" r="6" fill="rgba(0,229,160,0.3)"/>
+                            <circle cx="395" cy="55" r="4" fill="var(--accent)" class="map-dot-glow"/>
+                            <circle cx="395" cy="55" r="10" fill="none" stroke="rgba(0,229,160,0.4)" stroke-width="1">
+                                <animate attributeName="r" from="6" to="18" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+                                <animate attributeName="opacity" from="0.6" to="0" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+                            </circle>
+                            <!-- Sydney -->
+                            <circle cx="415" cy="210" r="6" fill="rgba(0,229,160,0.3)"/>
+                            <circle cx="415" cy="210" r="4" fill="var(--accent)" class="map-dot-glow"/>
+                            <circle cx="415" cy="210" r="10" fill="none" stroke="rgba(0,229,160,0.4)" stroke-width="1">
+                                <animate attributeName="r" from="6" to="18" dur="2s" begin="1s" repeatCount="indefinite"/>
+                                <animate attributeName="opacity" from="0.6" to="0" dur="2s" begin="1s" repeatCount="indefinite"/>
+                            </circle>
+
+                            <!-- Labels -->
+                            <text x="95" y="103" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-family="Inter, sans-serif" font-size="8" font-weight="500">NA</text>
+                            <text x="245" y="83" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-family="Inter, sans-serif" font-size="8" font-weight="500">EU</text>
+                            <text x="382" y="142" text-anchor="middle" fill="rgba(0,229,160,0.5)" font-family="Inter, sans-serif" font-size="7" font-weight="600">SG</text>
+                            <text x="395" y="48" text-anchor="middle" fill="rgba(0,229,160,0.5)" font-family="Inter, sans-serif" font-size="7" font-weight="600">TK</text>
+                            <text x="415" y="248" text-anchor="middle" fill="rgba(0,229,160,0.5)" font-family="Inter, sans-serif" font-size="7" font-weight="600">SY</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 9: LEADERSHIP
+         ========================================== -->
+    <section class="slide team-slide bg-gradient-mesh" data-slide="9">
+        <div class="orb orb-1" style="opacity: 0.3;"></div>
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div>
+                    <div class="label reveal d1">Leadership</div>
+                    <h2 class="section-title reveal d2">Built by <span class="text-accent">operators</span></h2>
+                </div>
+                <div class="team-grid">
+                    <div class="team-member reveal d3">
+                        <div class="team-avatar av-jc">JC</div>
+                        <div class="team-name">James Chen</div>
+                        <div class="team-role">CEO & Co-founder</div>
+                        <div class="team-prev">ex-Google DeepMind</div>
+                    </div>
+                    <div class="team-member reveal d4">
+                        <div class="team-avatar av-ap">AP</div>
+                        <div class="team-name">Dr. Aisha Patel</div>
+                        <div class="team-role">CTO & Co-founder</div>
+                        <div class="team-prev">ex-Meta AI Research</div>
+                    </div>
+                    <div class="team-member reveal d5">
+                        <div class="team-avatar av-mr">MR</div>
+                        <div class="team-name">Marcus Rivera</div>
+                        <div class="team-role">Chief Revenue Officer</div>
+                        <div class="team-prev">ex-Snowflake, Databricks</div>
+                    </div>
+                    <div class="team-member reveal d6">
+                        <div class="team-avatar av-sk">SK</div>
+                        <div class="team-name">Sarah Kim</div>
+                        <div class="team-role">VP Engineering</div>
+                        <div class="team-prev">ex-Stripe, AWS</div>
+                    </div>
+                    <div class="team-member reveal d7">
+                        <div class="team-avatar av-do">DO</div>
+                        <div class="team-name">David Okafor</div>
+                        <div class="team-role">VP Product</div>
+                        <div class="team-prev">ex-OpenAI, Palantir</div>
+                    </div>
+                </div>
+                <p class="body-text reveal d8" style="text-align: center; max-width: 500px; margin: 0 auto;">
+                    230 employees across SF, NYC, London. Hiring aggressively for APAC expansion.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 10: THE ASK — Closing
+         ========================================== -->
+    <section class="slide closing-slide" data-slide="10">
+        <!-- Full-bleed background photo -->
+        <div class="bg-photo" style="background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80');"></div>
+        <div class="bg-photo-overlay" style="background: linear-gradient(to bottom, rgba(4,6,14,0.75) 0%, rgba(4,6,14,0.6) 40%, rgba(4,6,14,0.85) 100%);"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3" style="top: 10%; left: 20%;"></div>
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">Series B</div>
+                <div class="closing-amount reveal-blur d2">
+                    <span class="text-gradient">$85M</span>
+                </div>
+                <h2 class="slide-heading reveal d3" style="color: var(--text-secondary); max-width: 500px; text-align: center;">
+                    Scaling the infrastructure layer for enterprise AI
+                </h2>
+                <div class="closing-details reveal d4">
+                    <div class="closing-detail">
+                        <div class="closing-detail-value">$47M</div>
+                        <div class="closing-detail-label">Current ARR</div>
+                    </div>
+                    <div class="closing-detail">
+                        <div class="closing-detail-value">340%</div>
+                        <div class="closing-detail-label">YoY Growth</div>
+                    </div>
+                    <div class="closing-detail">
+                        <div class="closing-detail-value">24 mo</div>
+                        <div class="closing-detail-label">Runway Target</div>
+                    </div>
+                </div>
+                <a class="cta-button reveal d5" href="#">
+                    Let's build the future
+                    <span class="icon-svg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+                </a>
+                <div class="reveal d6" style="margin-top: clamp(0.5rem, 1vh, 1rem); font-size: var(--small-size); color: var(--text-dim);">
+                    james@meridian.ai &bull; meridian.ai/investors
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           Handles navigation, animations, counters
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.totalSlides = this.slides.length;
+                this.currentSlide = 0;
+                this.isAnimating = false;
+
+                this.progressBar = document.getElementById('progress');
+                this.slideNum = document.getElementById('slideNum');
+                this.slideTotal = document.getElementById('slideTotal');
+                this.keyHint = document.getElementById('keyHint');
+
+                this.slideTotal.textContent = String(this.totalSlides).padStart(2, '0');
+
+                this.createNavDots();
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupCounters();
+                this.hideHintAfterDelay();
+            }
+
+            /* --- Nav Dots --- */
+            createNavDots() {
+                const nav = document.getElementById('navDots');
+                this.slides.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+                    dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+                    dot.addEventListener('click', () => {
+                        this.slides[i].scrollIntoView({ behavior: 'smooth' });
+                    });
+                    nav.appendChild(dot);
+                });
+                this.dots = nav.querySelectorAll('.nav-dot');
+            }
+
+            /* --- Intersection Observer for scroll-based activation --- */
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            const idx = Array.from(this.slides).indexOf(entry.target);
+                            this.currentSlide = idx;
+                            this.updateUI();
+                            this.triggerCounters(entry.target);
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                this.slides.forEach(slide => observer.observe(slide));
+            }
+
+            /* --- Keyboard Navigation --- */
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide + 1);
+                    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide - 1);
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide + 1);
+                    } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide - 1);
+                    }
+                });
+            }
+
+            goToSlide(index) {
+                if (index < 0 || index >= this.totalSlides) return;
+                this.slides[index].scrollIntoView({ behavior: 'smooth' });
+            }
+
+            /* --- UI Updates --- */
+            updateUI() {
+                // Progress bar
+                const progress = ((this.currentSlide + 1) / this.totalSlides) * 100;
+                this.progressBar.style.width = progress + '%';
+
+                // Slide number
+                this.slideNum.textContent = String(this.currentSlide + 1).padStart(2, '0');
+
+                // Nav dots
+                this.dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === this.currentSlide);
+                });
+            }
+
+            /* --- Animated Counters --- */
+            setupCounters() {
+                this.counterElements = document.querySelectorAll('[data-count]');
+                this.countersTriggered = new Set();
+            }
+
+            triggerCounters(slide) {
+                const counters = slide.querySelectorAll('[data-count]');
+                counters.forEach(el => {
+                    if (this.countersTriggered.has(el)) return;
+                    this.countersTriggered.add(el);
+
+                    const target = parseFloat(el.dataset.count);
+                    const prefix = el.dataset.prefix || '';
+                    const suffix = el.dataset.suffix || '';
+                    const decimals = parseInt(el.dataset.decimals) || 0;
+                    const duration = 1500;
+                    const start = performance.now();
+
+                    const animate = (now) => {
+                        const elapsed = now - start;
+                        const progress = Math.min(elapsed / duration, 1);
+                        // Ease-out expo
+                        const eased = 1 - Math.pow(1 - progress, 4);
+                        const current = eased * target;
+
+                        if (decimals > 0) {
+                            el.textContent = prefix + current.toFixed(decimals) + suffix;
+                        } else {
+                            el.textContent = prefix + Math.round(current).toLocaleString() + suffix;
+                        }
+
+                        if (progress < 1) {
+                            requestAnimationFrame(animate);
+                        }
+                    };
+
+                    // Delay counter start slightly
+                    setTimeout(() => requestAnimationFrame(animate), 400);
+                });
+            }
+
+            /* --- Auto-hide keyboard hint --- */
+            hideHintAfterDelay() {
+                setTimeout(() => {
+                    if (this.keyHint) this.keyHint.classList.add('hidden');
+                }, 5000);
+
+                // Also hide on first scroll/key
+                const hideOnInteraction = () => {
+                    if (this.keyHint) this.keyHint.classList.add('hidden');
+                    window.removeEventListener('scroll', hideOnInteraction);
+                    document.removeEventListener('keydown', hideOnInteraction);
+                };
+                window.addEventListener('scroll', hideOnInteraction, { once: true });
+                document.addEventListener('keydown', hideOnInteraction, { once: true });
+            }
+        }
+
+        /* ===========================================
+           PARTICLE SYSTEM — Title Slide Background
+           Subtle floating particles for cinematic depth
+           =========================================== */
+        class ParticleSystem {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                if (!this.canvas) return;
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.resize();
+                this.createParticles();
+                this.animate();
+                window.addEventListener('resize', () => this.resize());
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            createParticles() {
+                const count = Math.min(60, Math.floor(window.innerWidth / 25));
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        vy: (Math.random() - 0.5) * 0.3,
+                        radius: Math.random() * 1.5 + 0.5,
+                        opacity: Math.random() * 0.3 + 0.05,
+                    });
+                }
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                this.particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    // Wrap around edges
+                    if (p.x < 0) p.x = this.canvas.width;
+                    if (p.x > this.canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = this.canvas.height;
+                    if (p.y > this.canvas.height) p.y = 0;
+
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    this.ctx.fillStyle = `rgba(0, 229, 160, ${p.opacity})`;
+                    this.ctx.fill();
+                });
+
+                // Draw connections between nearby particles
+                for (let i = 0; i < this.particles.length; i++) {
+                    for (let j = i + 1; j < this.particles.length; j++) {
+                        const dx = this.particles[i].x - this.particles[j].x;
+                        const dy = this.particles[i].y - this.particles[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 120) {
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(this.particles[i].x, this.particles[i].y);
+                            this.ctx.lineTo(this.particles[j].x, this.particles[j].y);
+                            this.ctx.strokeStyle = `rgba(0, 229, 160, ${0.04 * (1 - dist / 120)})`;
+                            this.ctx.lineWidth = 0.5;
+                            this.ctx.stroke();
+                        }
+                    }
+                }
+
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        /* --- Initialize Everything --- */
+        document.addEventListener('DOMContentLoaded', () => {
+            new SlidePresentation();
+            new ParticleSystem('particles-canvas');
+        });
+    </script>
+</body>
+</html>

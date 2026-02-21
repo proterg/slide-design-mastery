@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Triton Data — Intelligence for the World's Highest Stakes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#08090d;--bg-card:rgba(16,18,27,.85);--bg-card-solid:#10121b;
+--gold:#e8c547;--gold-dim:rgba(232,197,71,.15);--gold-glow:rgba(232,197,71,.25);
+--blue:#4a9eff;--green:#4ade80;--red:#ef4444;--purple:#a78bfa;--cyan:#22d3ee;--orange:#f59e0b;
+--text:#f8f8f8;--text-muted:#7a7a8a;--text-dim:#4a4a5a;
+--font-display:'Roboto Condensed',sans-serif;--font-mono:'IBM Plex Mono',monospace;--font-body:'Inter',sans-serif;
+--max-w:1200px;--slide-pad:clamp(1.5rem,4vw,4rem);
+}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.6;overflow-x:hidden}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1!important;transform:none!important;transition:none!important}.counter{transition:none!important}}
+
+/* Grid background */
+.grid-bg{position:absolute;inset:0;pointer-events:none;
+background-image:linear-gradient(rgba(74,158,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(74,158,255,.04) 1px,transparent 1px);
+background-size:60px 60px;z-index:0}
+.grid-bg-gold{
+background-image:linear-gradient(rgba(232,197,71,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(232,197,71,.03) 1px,transparent 1px);
+background-size:60px 60px}
+
+/* Slides */
+.slide{min-height:100vh;min-height:100dvh;scroll-snap-align:start;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.slide-inner{width:100%;max-width:var(--max-w);padding:var(--slide-pad);position:relative;z-index:2}
+
+/* Reveal animations */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.15s}.reveal-delay-2{transition-delay:.3s}.reveal-delay-3{transition-delay:.45s}
+.reveal-delay-4{transition-delay:.6s}.reveal-delay-5{transition-delay:.75s}.reveal-delay-6{transition-delay:.9s}
+
+/* Typography */
+h1{font-family:var(--font-display);font-weight:900;font-size:clamp(3.5rem,10vw,9rem);letter-spacing:-.02em;line-height:1.05}
+h2{font-family:var(--font-display);font-weight:900;font-size:clamp(2rem,5vw,4rem);letter-spacing:-.01em;line-height:1.15}
+h3{font-family:var(--font-display);font-weight:600;font-size:clamp(1.2rem,2.5vw,1.8rem);line-height:1.3}
+.mono{font-family:var(--font-mono)}.text-gold{color:var(--gold)}.text-muted{color:var(--text-muted)}.text-blue{color:var(--blue)}.text-green{color:var(--green)}.text-red{color:var(--red)}
+.label{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
+
+/* Cards */
+.card{background:var(--bg-card);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:1.5rem;position:relative;backdrop-filter:blur(10px);transition:border-color .3s,box-shadow .3s}
+.card:hover{border-color:rgba(255,255,255,.12)}
+.card-glow{box-shadow:0 0 40px rgba(232,197,71,.05)}
+
+/* Badge */
+.badge{display:inline-block;font-family:var(--font-mono);font-size:.7rem;padding:.25rem .75rem;border:1px solid rgba(232,197,71,.3);border-radius:20px;color:var(--gold);letter-spacing:.05em}
+
+/* Progress bar */
+#progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--blue));z-index:1000;transition:width .3s ease;width:0}
+
+/* Nav dots */
+#nav-dots{position:fixed;right:1.5rem;top:50%;transform:translateY(-50%);z-index:100;display:flex;flex-direction:column;gap:.6rem}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:var(--text-dim);cursor:pointer;transition:all .3s;border:none;padding:0}
+.nav-dot.active{background:var(--gold);box-shadow:0 0 8px var(--gold-glow);transform:scale(1.3)}
+@media(max-width:768px){#nav-dots{right:.75rem;gap:.5rem}.nav-dot{width:6px;height:6px}}
+
+/* Stat metric */
+.metric{text-align:center}
+.metric-value{font-family:var(--font-mono);font-weight:700;font-size:clamp(2rem,5vw,3.5rem);color:var(--gold);line-height:1.1}
+.metric-label{font-family:var(--font-mono);font-size:.8rem;color:var(--text-muted);margin-top:.5rem;letter-spacing:.03em}
+
+/* Feature grid */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2.5rem}
+@media(max-width:900px){.features-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.features-grid{grid-template-columns:1fr}}
+.feature-card{padding:1.5rem;position:relative;overflow:hidden}
+.feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.feature-card .icon-wrap{width:40px;height:40px;margin-bottom:1rem;display:flex;align-items:center;justify-content:center}
+.feature-card h4{font-family:var(--font-display);font-weight:600;font-size:1rem;margin-bottom:.5rem}
+.feature-card p{font-size:.85rem;color:var(--text-muted);line-height:1.5}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5rem;margin-top:3rem}
+@media(max-width:800px){.stats-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:500px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+
+/* Pipeline */
+.pipeline{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;margin:2.5rem 0}
+.pipeline-node{display:flex;flex-direction:column;align-items:center;text-align:center;padding:.75rem .5rem;min-width:100px}
+.pipeline-dot{width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;margin-bottom:.5rem;background:var(--bg-card-solid)}
+.pipeline-arrow{color:var(--gold);font-family:var(--font-mono);font-size:1.2rem;margin:0 .25rem;align-self:center;padding-bottom:1.5rem}
+.pipeline-label{font-size:.7rem;font-family:var(--font-mono);color:var(--text-muted);max-width:80px}
+.pipeline-accuracy{font-family:var(--font-mono);font-size:.65rem;color:var(--green);margin-top:.25rem}
+@media(max-width:700px){.pipeline-node{min-width:70px;padding:.5rem .25rem}.pipeline-label{font-size:.6rem;max-width:60px}}
+
+/* Terminal */
+.terminal{background:#0c0e14;border:1px solid rgba(232,197,71,.2);border-radius:10px;overflow:hidden;font-family:var(--font-mono);font-size:clamp(.7rem,1.2vw,.85rem)}
+.terminal-header{background:#12141e;padding:.6rem 1rem;display:flex;align-items:center;gap:.5rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.terminal-dot{width:10px;height:10px;border-radius:50%}
+.terminal-body{padding:1.25rem;line-height:1.8;overflow-x:auto}
+.terminal-body .method{color:var(--green)}.terminal-body .url{color:var(--blue)}
+.terminal-body .key{color:var(--gold)}.terminal-body .val-str{color:var(--green)}.terminal-body .val-num{color:var(--cyan)}.terminal-body .bracket{color:var(--text-muted)}
+.terminal-body .comment{color:var(--text-dim)}
+
+/* CTA */
+.cta-btn{display:inline-block;font-family:var(--font-display);font-weight:600;font-size:1rem;padding:.9rem 2.5rem;background:linear-gradient(135deg,var(--gold),#d4a520);color:#08090d;border-radius:8px;text-decoration:none;letter-spacing:.02em;transition:transform .3s,box-shadow .3s;cursor:pointer;border:none}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(232,197,71,.3)}
+
+/* SVG helpers */
+svg.icon{display:block}
+
+/* Dashboard mockup */
+.dash-mockup{background:#0a0c14;border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dash-sidebar{background:#0d0f18;width:180px;padding:1rem;border-right:1px solid rgba(255,255,255,.05);display:flex;flex-direction:column;gap:.5rem}
+.dash-menu-item{font-family:var(--font-mono);font-size:.65rem;padding:.4rem .6rem;border-radius:6px;color:var(--text-muted);cursor:default}
+.dash-menu-item.active{background:var(--gold-dim);color:var(--gold)}
+.dash-main{flex:1;padding:1rem;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:.75rem}
+@media(max-width:700px){.dash-sidebar{width:120px}.dash-main{grid-template-columns:1fr}}
+
+/* Sparkline */
+.sparkline{display:inline-block;vertical-align:middle;margin-left:.5rem}
+
+/* Radar chart in slide 7 */
+.radar-wrap{width:200px;height:200px;margin:1rem auto}
+
+/* Integration logos */
+.integrations{display:flex;gap:1.5rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap}
+.int-badge{width:48px;height:48px;border-radius:10px;background:var(--bg-card);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:.8rem;color:var(--text-muted)}
+
+/* Poker cards SVG */
+.poker-card-svg{width:56px;height:80px;rx:6}
+@media(max-width:600px){.poker-card-svg{width:40px;height:58px}}
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div id="progress"></div>
+
+<!-- Nav dots -->
+<nav id="nav-dots" aria-label="Slide navigation"></nav>
+
+<!-- ==================== SLIDE 1: TITLE ==================== -->
+<section class="slide" id="slide-1">
+  <div class="grid-bg grid-bg-gold"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(232,197,71,.06) 0%,transparent 60%);z-index:1"></div>
+  <div class="slide-inner" style="text-align:center">
+    <div class="reveal" style="margin-bottom:2rem">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" class="icon" style="margin:0 auto">
+        <rect x="8" y="36" width="10" height="20" rx="2" fill="#e8c547" opacity=".9"/>
+        <rect x="22" y="24" width="10" height="32" rx="2" fill="#4a9eff" opacity=".9"/>
+        <rect x="36" y="16" width="10" height="40" rx="2" fill="#4ade80" opacity=".9"/>
+        <rect x="50" y="8" width="10" height="48" rx="2" fill="#e8c547" opacity=".9"/>
+        <line x1="4" y1="58" x2="62" y2="58" stroke="#7a7a8a" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1 class="reveal reveal-delay-1"><span class="text-gold">TRITON</span> DATA</h1>
+    <p class="reveal reveal-delay-2" style="font-size:clamp(1rem,2vw,1.4rem);color:var(--text-muted);margin-top:1rem;font-weight:300">Intelligence for the world's highest stakes</p>
+    <div class="reveal reveal-delay-3" style="margin-top:2.5rem">
+      <span class="badge">v3.2 &bull; 2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 2: THE PROBLEM ==================== -->
+<section class="slide" id="slide-2">
+  <div class="grid-bg"></div>
+  <div class="slide-inner">
+    <h2 class="reveal">Poker's <span class="text-gold">data gap.</span></h2>
+    <p class="reveal reveal-delay-1 text-muted" style="margin-top:1rem;max-width:600px;font-size:clamp(.9rem,1.5vw,1.1rem)">Billions in prize money. Millions of hands. Zero unified platforms.</p>
+
+    <div class="stats-row" style="grid-template-columns:repeat(3,1fr);margin-top:3rem">
+      <div class="reveal reveal-delay-2" style="text-align:center">
+        <div class="metric-value" style="font-size:clamp(2.2rem,5vw,3.8rem)">2.8M</div>
+        <div class="metric-label">Hands played at Triton events</div>
+        <p style="font-size:.75rem;color:var(--red);margin-top:.5rem;font-family:var(--font-mono)">poorly tracked</p>
+      </div>
+      <div class="reveal reveal-delay-3" style="text-align:center">
+        <div class="metric-value" style="font-size:clamp(2.2rem,5vw,3.8rem)">$2.8B</div>
+        <div class="metric-label">In total prize money</div>
+        <p style="font-size:.75rem;color:var(--red);margin-top:.5rem;font-family:var(--font-mono)">limited analytics</p>
+      </div>
+      <div class="reveal reveal-delay-4" style="text-align:center">
+        <div class="metric-value" style="font-size:clamp(2.8rem,6vw,4.5rem)">0</div>
+        <div class="metric-label">Unified data platforms</div>
+        <p style="font-size:.75rem;color:var(--red);margin-top:.5rem;font-family:var(--font-mono)">for live high-stakes poker</p>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-5" style="text-align:center;margin-top:3rem">
+      <svg width="120" height="60" viewBox="0 0 120 60" fill="none">
+        <polyline points="5,50 20,40 35,42 50,30" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/>
+        <polyline points="60,35 75,25 90,28 105,15" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/>
+        <circle cx="50" cy="30" r="3" fill="#ef4444" opacity=".6"/>
+        <circle cx="60" cy="35" r="3" fill="#ef4444" opacity=".6"/>
+        <line x1="50" y1="30" x2="60" y2="35" stroke="#ef4444" stroke-width="1" stroke-dasharray="2 3" opacity=".4"/>
+        <text x="55" y="55" font-family="IBM Plex Mono" font-size="7" fill="#7a7a8a" text-anchor="middle">DISCONNECTED</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 3: PLATFORM OVERVIEW ==================== -->
+<section class="slide" id="slide-3">
+  <div class="grid-bg grid-bg-gold"></div>
+  <div class="slide-inner">
+    <h2 class="reveal">One platform. <span class="text-gold">Every data point.</span></h2>
+    <p class="reveal reveal-delay-1 text-muted" style="margin-top:.75rem;font-size:clamp(.85rem,1.3vw,1rem)">Real-time tournament intelligence at your fingertips.</p>
+
+    <div class="reveal reveal-delay-2 dash-mockup" style="display:flex;margin-top:2rem;height:clamp(280px,40vw,400px)">
+      <!-- Sidebar -->
+      <div class="dash-sidebar">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:.8rem;color:var(--gold);margin-bottom:.75rem;letter-spacing:.05em">TD</div>
+        <div class="dash-menu-item active">Dashboard</div>
+        <div class="dash-menu-item">Tournaments</div>
+        <div class="dash-menu-item">Players</div>
+        <div class="dash-menu-item">Hands</div>
+        <div class="dash-menu-item">Analytics</div>
+        <div class="dash-menu-item">API</div>
+        <div class="dash-menu-item" style="margin-top:auto">Settings</div>
+      </div>
+      <!-- Main area -->
+      <div class="dash-main">
+        <!-- Player card -->
+        <div style="background:#12141e;border-radius:8px;padding:.75rem;border:1px solid rgba(255,255,255,.05)">
+          <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem">
+            <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#d4a520);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:.7rem;font-weight:700;color:#08090d">KM</div>
+            <div>
+              <div style="font-size:.75rem;font-weight:600">Kayhan Mokri</div>
+              <div style="font-size:.6rem;color:var(--text-muted);font-family:var(--font-mono)">Rank #3 Global</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.3rem;font-family:var(--font-mono);font-size:.6rem">
+            <div style="background:#0a0c14;padding:.3rem .4rem;border-radius:4px"><span style="color:var(--text-muted)">VPIP</span> <span style="color:var(--blue)">28%</span></div>
+            <div style="background:#0a0c14;padding:.3rem .4rem;border-radius:4px"><span style="color:var(--text-muted)">PFR</span> <span style="color:var(--green)">21%</span></div>
+            <div style="background:#0a0c14;padding:.3rem .4rem;border-radius:4px"><span style="color:var(--text-muted)">3B</span> <span style="color:var(--gold)">9%</span></div>
+            <div style="background:#0a0c14;padding:.3rem .4rem;border-radius:4px"><span style="color:var(--text-muted)">W$</span> <span style="color:var(--green)">54%</span></div>
+          </div>
+          <svg width="100%" height="30" viewBox="0 0 160 30" preserveAspectRatio="none" style="margin-top:.5rem">
+            <polyline points="0,25 20,22 40,18 60,20 80,12 100,15 120,8 140,10 160,5" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <!-- Hand history feed -->
+        <div style="background:#12141e;border-radius:8px;padding:.75rem;border:1px solid rgba(255,255,255,.05);overflow:hidden">
+          <div style="font-family:var(--font-mono);font-size:.6rem;color:var(--text-muted);margin-bottom:.5rem;letter-spacing:.05em">LIVE HAND FEED</div>
+          <div style="display:flex;flex-direction:column;gap:.3rem;font-size:.6rem;font-family:var(--font-mono)">
+            <div style="padding:.3rem .4rem;background:#0a0c14;border-radius:4px;border-left:2px solid var(--green)"><span style="color:var(--text-muted)">#106</span> Mokri <span style="color:var(--green)">wins</span> T9 vs A5 <span style="color:var(--gold)">$3.8M</span></div>
+            <div style="padding:.3rem .4rem;background:#0a0c14;border-radius:4px;border-left:2px solid var(--blue)"><span style="color:var(--text-muted)">#105</span> Mosbock <span style="color:var(--blue)">raises</span> 1.8M pre</div>
+            <div style="padding:.3rem .4rem;background:#0a0c14;border-radius:4px;border-left:2px solid var(--green)"><span style="color:var(--text-muted)">#104</span> Mokri <span style="color:var(--green)">wins</span> fold pre</div>
+            <div style="padding:.3rem .4rem;background:#0a0c14;border-radius:4px;border-left:2px solid var(--red)"><span style="color:var(--text-muted)">#103</span> Mosbock <span style="color:var(--red)">all-in</span> river</div>
+            <div style="padding:.3rem .4rem;background:#0a0c14;border-radius:4px;border-left:2px solid var(--green)"><span style="color:var(--text-muted)">#102</span> Mokri <span style="color:var(--green)">wins</span> showdown</div>
+          </div>
+        </div>
+        <!-- Tournament bracket -->
+        <div style="background:#12141e;border-radius:8px;padding:.75rem;border:1px solid rgba(255,255,255,.05);grid-column:1/-1">
+          <div style="font-family:var(--font-mono);font-size:.6rem;color:var(--text-muted);margin-bottom:.5rem;letter-spacing:.05em">TOURNAMENT STANDINGS &mdash; $150K NLH FINAL TABLE</div>
+          <div style="display:flex;gap:.4rem;align-items:flex-end;height:50px;padding-top:.25rem">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.15rem">
+              <div style="font-family:var(--font-mono);font-size:.5rem;color:var(--gold)">3.8M</div>
+              <div style="width:100%;background:var(--gold);border-radius:3px 3px 0 0;height:45px"></div>
+              <div style="font-size:.5rem;font-family:var(--font-mono);color:var(--text-muted)">MOK</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.15rem">
+              <div style="font-family:var(--font-mono);font-size:.5rem;color:var(--blue)">3.0M</div>
+              <div style="width:100%;background:var(--blue);border-radius:3px 3px 0 0;height:36px"></div>
+              <div style="font-size:.5rem;font-family:var(--font-mono);color:var(--text-muted)">MOS</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.15rem">
+              <div style="font-family:var(--font-mono);font-size:.5rem;color:var(--text-dim)">0</div>
+              <div style="width:100%;background:var(--text-dim);border-radius:3px 3px 0 0;height:4px"></div>
+              <div style="font-size:.5rem;font-family:var(--font-mono);color:var(--text-dim)">WAN</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.15rem">
+              <div style="font-family:var(--font-mono);font-size:.5rem;color:var(--text-dim)">0</div>
+              <div style="width:100%;background:var(--text-dim);border-radius:3px 3px 0 0;height:4px"></div>
+              <div style="font-size:.5rem;font-family:var(--font-mono);color:var(--text-dim)">ZHA</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:.15rem">
+              <div style="font-family:var(--font-mono);font-size:.5rem;color:var(--text-dim)">0</div>
+              <div style="width:100%;background:var(--text-dim);border-radius:3px 3px 0 0;height:4px"></div>
+              <div style="font-size:.5rem;font-family:var(--font-mono);color:var(--text-dim)">KOO</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 4: CORE FEATURES ==================== -->
+<section class="slide" id="slide-4">
+  <div class="grid-bg"></div>
+  <div class="slide-inner">
+    <h2 class="reveal">Core <span class="text-gold">Features</span></h2>
+    <p class="reveal reveal-delay-1 text-muted" style="margin-top:.5rem;font-size:clamp(.85rem,1.3vw,1rem)">Six modules. Complete tournament intelligence.</p>
+
+    <div class="features-grid">
+      <!-- Hand Tracker -->
+      <div class="card feature-card reveal reveal-delay-1" style="--accent:var(--gold)">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold)"></div>
+        <div class="icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="2" y="2" width="24" height="8" rx="2" stroke="#e8c547" stroke-width="1.5"/><rect x="2" y="13" width="24" height="8" rx="2" stroke="#e8c547" stroke-width="1.5" opacity=".6"/><rect x="2" y="24" width="24" height="2" rx="1" fill="#e8c547" opacity=".3"/></svg>
+        </div>
+        <h4>Hand Tracker</h4>
+        <p>Real-time hand capture from broadcast feeds with automated HUD extraction.</p>
+      </div>
+      <!-- Player Profiles -->
+      <div class="card feature-card reveal reveal-delay-2" style="--accent:var(--blue)">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--blue)"></div>
+        <div class="icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="8" r="5" stroke="#4a9eff" stroke-width="1.5"/><path d="M4 26c0-5.523 4.477-10 10-10s10 4.477 10 10" stroke="#4a9eff" stroke-width="1.5" stroke-linecap="round"/><polyline points="18,18 22,14 26,20" stroke="#4a9eff" stroke-width="1" opacity=".5"/></svg>
+        </div>
+        <h4>Player Profiles</h4>
+        <p>Lifetime stats, tendencies, position play, VPIP/PFR and 3-bet frequencies.</p>
+      </div>
+      <!-- Tournament Tracker -->
+      <div class="card feature-card reveal reveal-delay-3" style="--accent:var(--green)">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--green)"></div>
+        <div class="icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3l3 6h6l-5 4 2 7-6-4-6 4 2-7-5-4h6z" stroke="#4ade80" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <h4>Tournament Tracker</h4>
+        <p>Live standings, chip counts, blind levels and complete payout structures.</p>
+      </div>
+      <!-- Broadcast Sync -->
+      <div class="card feature-card reveal reveal-delay-4" style="--accent:var(--purple)">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--purple)"></div>
+        <div class="icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="2" y="5" width="24" height="16" rx="3" stroke="#a78bfa" stroke-width="1.5"/><polygon points="11,10 11,18 19,14" fill="#a78bfa" opacity=".7"/><line x1="2" y1="24" x2="26" y2="24" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <h4>Broadcast Sync</h4>
+        <p>Frame-accurate synchronization between video footage and hand data.</p>
+      </div>
+      <!-- AI Analysis -->
+      <div class="card feature-card reveal reveal-delay-5" style="--accent:var(--cyan)">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--cyan)"></div>
+        <div class="icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="10" stroke="#22d3ee" stroke-width="1.5"/><circle cx="14" cy="14" r="4" fill="#22d3ee" opacity=".4"/><line x1="14" y1="4" x2="14" y2="10" stroke="#22d3ee" stroke-width="1"/><line x1="14" y1="18" x2="14" y2="24" stroke="#22d3ee" stroke-width="1"/><line x1="4" y1="14" x2="10" y2="14" stroke="#22d3ee" stroke-width="1"/><line x1="18" y1="14" x2="24" y2="14" stroke="#22d3ee" stroke-width="1"/></svg>
+        </div>
+        <h4>AI Analysis</h4>
+        <p>Computer vision extraction with GTO deviation scoring and play grading.</p>
+      </div>
+      <!-- API Access -->
+      <div class="card feature-card reveal reveal-delay-6" style="--accent:var(--orange)">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:var(--orange)"></div>
+        <div class="icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><text x="2" y="12" font-family="IBM Plex Mono" font-size="10" fill="#f59e0b" font-weight="700">&lt;/&gt;</text><path d="M4 20h20M4 24h12" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" opacity=".5"/></svg>
+        </div>
+        <h4>API Access</h4>
+        <p>RESTful API for all tournament and hand data with real-time WebSocket feeds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 5: DATA SCALE ==================== -->
+<section class="slide" id="slide-5">
+  <div class="grid-bg grid-bg-gold"></div>
+  <div class="slide-inner">
+    <h2 class="reveal">The numbers behind <span class="text-gold">the numbers.</span></h2>
+
+    <div class="stats-row" style="margin-top:3rem">
+      <div class="metric reveal reveal-delay-1">
+        <div class="metric-value"><span class="counter" data-target="106000" data-suffix="+">0</span></div>
+        <svg class="sparkline" width="60" height="20" viewBox="0 0 60 20"><polyline points="0,18 10,15 20,12 30,14 40,8 50,5 60,2" fill="none" stroke="#4ade80" stroke-width="1.5"/></svg>
+        <div class="metric-label">Hands extracted</div>
+      </div>
+      <div class="metric reveal reveal-delay-2">
+        <div class="metric-value"><span class="counter" data-target="847">0</span></div>
+        <svg class="sparkline" width="60" height="20" viewBox="0 0 60 20"><polyline points="0,16 12,14 24,10 36,11 48,6 60,3" fill="none" stroke="#4ade80" stroke-width="1.5"/></svg>
+        <div class="metric-label">Tournaments indexed</div>
+      </div>
+      <div class="metric reveal reveal-delay-3">
+        <div class="metric-value"><span class="counter" data-target="4200" data-suffix="+">0</span></div>
+        <svg class="sparkline" width="60" height="20" viewBox="0 0 60 20"><polyline points="0,17 15,13 30,10 45,6 60,3" fill="none" stroke="#4ade80" stroke-width="1.5"/></svg>
+        <div class="metric-label">Player profiles</div>
+      </div>
+      <div class="metric reveal reveal-delay-4">
+        <div class="metric-value"><span class="counter" data-target="99.7" data-suffix="%" data-decimals="1">0</span></div>
+        <svg class="sparkline" width="60" height="20" viewBox="0 0 60 20"><polyline points="0,15 15,10 30,6 45,4 60,2" fill="none" stroke="#4a9eff" stroke-width="1.5"/></svg>
+        <div class="metric-label">Card accuracy</div>
+      </div>
+      <div class="metric reveal reveal-delay-5">
+        <div class="metric-value"><span class="counter" data-target="12" data-suffix="ms">0</span></div>
+        <svg class="sparkline" width="60" height="20" viewBox="0 0 60 20"><polyline points="0,14 15,12 30,8 45,5 60,3" fill="none" stroke="#e8c547" stroke-width="1.5"/></svg>
+        <div class="metric-label">Avg API response</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 6: HAND ANALYSIS DEMO ==================== -->
+<section class="slide" id="slide-6">
+  <div class="grid-bg"></div>
+  <div class="slide-inner">
+    <h2 class="reveal">Every hand. Every decision. <span class="text-gold">Quantified.</span></h2>
+
+    <div class="card card-glow reveal reveal-delay-1" style="margin-top:2rem;padding:2rem">
+      <!-- Community cards -->
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <div class="label" style="margin-bottom:.75rem">Board</div>
+        <svg width="340" height="80" viewBox="0 0 340 80" style="max-width:100%">
+          <!-- 9s -->
+          <rect x="5" y="2" width="56" height="76" rx="6" fill="#1a1c28" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+          <text x="15" y="24" font-family="Roboto Condensed" font-size="18" font-weight="700" fill="#f8f8f8">9</text>
+          <text x="15" y="42" font-family="Roboto Condensed" font-size="14" fill="#4a4a5a">&#9824;</text>
+          <!-- 9d -->
+          <rect x="71" y="2" width="56" height="76" rx="6" fill="#1a1c28" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+          <text x="81" y="24" font-family="Roboto Condensed" font-size="18" font-weight="700" fill="#f8f8f8">9</text>
+          <text x="81" y="42" font-family="Roboto Condensed" font-size="14" fill="#ef4444">&#9830;</text>
+          <!-- 4c -->
+          <rect x="137" y="2" width="56" height="76" rx="6" fill="#1a1c28" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+          <text x="147" y="24" font-family="Roboto Condensed" font-size="18" font-weight="700" fill="#f8f8f8">4</text>
+          <text x="147" y="42" font-family="Roboto Condensed" font-size="14" fill="#4a4a5a">&#9827;</text>
+          <!-- Qc -->
+          <rect x="203" y="2" width="56" height="76" rx="6" fill="#1a1c28" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+          <text x="213" y="24" font-family="Roboto Condensed" font-size="18" font-weight="700" fill="#f8f8f8">Q</text>
+          <text x="213" y="42" font-family="Roboto Condensed" font-size="14" fill="#4a4a5a">&#9827;</text>
+          <!-- 6c -->
+          <rect x="269" y="2" width="56" height="76" rx="6" fill="#1a1c28" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+          <text x="279" y="24" font-family="Roboto Condensed" font-size="18" font-weight="700" fill="#f8f8f8">6</text>
+          <text x="279" y="42" font-family="Roboto Condensed" font-size="14" fill="#4a4a5a">&#9827;</text>
+        </svg>
+      </div>
+
+      <!-- Players -->
+      <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:1.5rem;margin-bottom:1.5rem">
+        <!-- Mokri (winner) -->
+        <div style="text-align:center">
+          <div style="font-family:var(--font-mono);font-size:.7rem;color:var(--green);margin-bottom:.4rem">&#9733; WINNER</div>
+          <div style="font-family:var(--font-display);font-weight:600;font-size:.9rem;margin-bottom:.5rem">Mokri</div>
+          <svg width="130" height="55" viewBox="0 0 130 55">
+            <rect x="2" y="2" width="56" height="50" rx="5" fill="#1a1c28" stroke="#e8c547" stroke-width="1.5"/>
+            <text x="12" y="22" font-family="Roboto Condensed" font-size="16" font-weight="700" fill="#f8f8f8">T</text>
+            <text x="12" y="38" font-family="Roboto Condensed" font-size="12" fill="#ef4444">&#9829;</text>
+            <rect x="68" y="2" width="56" height="50" rx="5" fill="#1a1c28" stroke="#e8c547" stroke-width="1.5"/>
+            <text x="78" y="22" font-family="Roboto Condensed" font-size="16" font-weight="700" fill="#f8f8f8">9</text>
+            <text x="78" y="38" font-family="Roboto Condensed" font-size="12" fill="#ef4444">&#9829;</text>
+          </svg>
+          <div style="font-family:var(--font-mono);font-size:.7rem;color:var(--gold);margin-top:.3rem">Trip Nines</div>
+        </div>
+        <!-- Mosbock -->
+        <div style="text-align:center">
+          <div style="font-family:var(--font-mono);font-size:.7rem;color:var(--red);margin-bottom:.4rem">2ND PLACE</div>
+          <div style="font-family:var(--font-display);font-weight:600;font-size:.9rem;margin-bottom:.5rem">Mosbock</div>
+          <svg width="130" height="55" viewBox="0 0 130 55">
+            <rect x="2" y="2" width="56" height="50" rx="5" fill="#1a1c28" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+            <text x="12" y="22" font-family="Roboto Condensed" font-size="16" font-weight="700" fill="#f8f8f8">A</text>
+            <text x="12" y="38" font-family="Roboto Condensed" font-size="12" fill="#4a4a5a">&#9824;</text>
+            <rect x="68" y="2" width="56" height="50" rx="5" fill="#1a1c28" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+            <text x="78" y="22" font-family="Roboto Condensed" font-size="16" font-weight="700" fill="#f8f8f8">5</text>
+            <text x="78" y="38" font-family="Roboto Condensed" font-size="12" fill="#4a4a5a">&#9824;</text>
+          </svg>
+          <div style="font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted);margin-top:.3rem">Ace High</div>
+        </div>
+      </div>
+
+      <!-- Action timeline -->
+      <div style="margin-top:1rem">
+        <div class="label" style="margin-bottom:.6rem">Action Timeline</div>
+        <div style="display:flex;align-items:flex-end;gap:2px;height:60px;padding:0 .5rem">
+          <div style="flex:0 0 auto;text-align:center">
+            <div style="font-family:var(--font-mono);font-size:.55rem;color:var(--text-muted);margin-bottom:.2rem">PRE</div>
+            <div style="width:40px;height:20px;background:var(--gold);border-radius:3px 3px 0 0;opacity:.7"></div>
+            <div style="font-family:var(--font-mono);font-size:.5rem;color:var(--gold);margin-top:.15rem">1.6M</div>
+          </div>
+          <div style="flex:0 0 auto;text-align:center">
+            <div style="font-family:var(--font-mono);font-size:.55rem;color:var(--text-muted);margin-bottom:.2rem">FLOP</div>
+            <div style="width:40px;height:30px;background:var(--blue);border-radius:3px 3px 0 0;opacity:.7"></div>
+            <div style="font-family:var(--font-mono);font-size:.5rem;color:var(--blue);margin-top:.15rem">2.4M</div>
+          </div>
+          <div style="flex:0 0 auto;text-align:center">
+            <div style="font-family:var(--font-mono);font-size:.55rem;color:var(--text-muted);margin-bottom:.2rem">TURN</div>
+            <div style="width:40px;height:40px;background:var(--green);border-radius:3px 3px 0 0;opacity:.7"></div>
+            <div style="font-family:var(--font-mono);font-size:.5rem;color:var(--green);margin-top:.15rem">4.1M</div>
+          </div>
+          <div style="flex:0 0 auto;text-align:center">
+            <div style="font-family:var(--font-mono);font-size:.55rem;color:var(--text-muted);margin-bottom:.2rem">RIVER</div>
+            <div style="width:40px;height:55px;background:var(--red);border-radius:3px 3px 0 0;opacity:.7"></div>
+            <div style="font-family:var(--font-mono);font-size:.5rem;color:var(--red);margin-top:.15rem">6.9M</div>
+          </div>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center">
+            <div style="font-family:var(--font-mono);font-size:.8rem;color:var(--gold);font-weight:700">POT: 6.9M</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 7: PLAYER DASHBOARD ==================== -->
+<section class="slide" id="slide-7">
+  <div class="grid-bg"></div>
+  <div class="slide-inner">
+    <h2 class="reveal">Know every <span class="text-gold">opponent.</span></h2>
+
+    <div class="card card-glow reveal reveal-delay-1" style="margin-top:2rem;padding:2rem;max-width:700px;margin-left:auto;margin-right:auto">
+      <!-- Header -->
+      <div style="display:flex;align-items:center;gap:1.25rem;margin-bottom:1.5rem;flex-wrap:wrap">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#d4a520);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:#08090d;flex-shrink:0">KM</div>
+        <div>
+          <div style="font-family:var(--font-display);font-weight:700;font-size:1.3rem">Kayhan Mokri</div>
+          <div style="font-family:var(--font-mono);font-size:.75rem;color:var(--text-muted)">Iran &bull; Rank #3 &bull; 14 Triton events</div>
+        </div>
+        <div style="margin-left:auto;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);border-radius:6px;padding:.3rem .8rem;font-family:var(--font-mono);font-size:.75rem;color:var(--green)">+$4.2M lifetime</div>
+      </div>
+
+      <!-- Stats grid -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem">
+        <div style="background:#0a0c14;border-radius:8px;padding:.75rem;text-align:center">
+          <div style="font-family:var(--font-mono);font-size:1.5rem;font-weight:700;color:var(--blue)">28%</div>
+          <div style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-muted);margin-top:.2rem">VPIP</div>
+        </div>
+        <div style="background:#0a0c14;border-radius:8px;padding:.75rem;text-align:center">
+          <div style="font-family:var(--font-mono);font-size:1.5rem;font-weight:700;color:var(--green)">21%</div>
+          <div style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-muted);margin-top:.2rem">PFR</div>
+        </div>
+        <div style="background:#0a0c14;border-radius:8px;padding:.75rem;text-align:center">
+          <div style="font-family:var(--font-mono);font-size:1.5rem;font-weight:700;color:var(--gold)">9%</div>
+          <div style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-muted);margin-top:.2rem">3-Bet</div>
+        </div>
+        <div style="background:#0a0c14;border-radius:8px;padding:.75rem;text-align:center">
+          <div style="font-family:var(--font-mono);font-size:1.5rem;font-weight:700;color:var(--red)">62%</div>
+          <div style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-muted);margin-top:.2rem">Fold to 3B</div>
+        </div>
+      </div>
+
+      <!-- Radar + Sparkline -->
+      <div style="display:flex;gap:2rem;align-items:center;flex-wrap:wrap;justify-content:center">
+        <!-- Radar chart -->
+        <div style="text-align:center">
+          <div class="label" style="margin-bottom:.5rem">Play Style</div>
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <!-- Pentagon grid -->
+            <polygon points="90,15 160,60 140,145 40,145 20,60" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+            <polygon points="90,35 140,65 128,125 52,125 40,65" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+            <polygon points="90,55 120,72 114,110 66,110 60,72" fill="none" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+            <!-- Axes -->
+            <line x1="90" y1="15" x2="90" y2="90" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+            <line x1="160" y1="60" x2="90" y2="90" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+            <line x1="140" y1="145" x2="90" y2="90" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+            <line x1="40" y1="145" x2="90" y2="90" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+            <line x1="20" y1="60" x2="90" y2="90" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+            <!-- Data polygon -->
+            <polygon points="90,30 145,62 125,130 55,120 35,65" fill="rgba(232,197,71,.15)" stroke="var(--gold)" stroke-width="1.5"/>
+            <!-- Dots -->
+            <circle cx="90" cy="30" r="3" fill="var(--gold)"/>
+            <circle cx="145" cy="62" r="3" fill="var(--gold)"/>
+            <circle cx="125" cy="130" r="3" fill="var(--gold)"/>
+            <circle cx="55" cy="120" r="3" fill="var(--gold)"/>
+            <circle cx="35" cy="65" r="3" fill="var(--gold)"/>
+            <!-- Labels -->
+            <text x="90" y="10" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="#7a7a8a">AGG</text>
+            <text x="168" y="62" text-anchor="start" font-family="IBM Plex Mono" font-size="8" fill="#7a7a8a">POS</text>
+            <text x="145" y="152" text-anchor="start" font-family="IBM Plex Mono" font-size="8" fill="#7a7a8a">BLF</text>
+            <text x="35" y="152" text-anchor="end" font-family="IBM Plex Mono" font-size="8" fill="#7a7a8a">DEF</text>
+            <text x="12" y="62" text-anchor="end" font-family="IBM Plex Mono" font-size="8" fill="#7a7a8a">TGT</text>
+          </svg>
+        </div>
+        <!-- Win rate trend -->
+        <div style="flex:1;min-width:200px">
+          <div class="label" style="margin-bottom:.5rem">Win Rate (Last 20 Sessions)</div>
+          <svg width="100%" height="80" viewBox="0 0 300 80" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4ade80" stop-opacity=".3"/>
+                <stop offset="100%" stop-color="#4ade80" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,60 L15,55 30,50 45,52 60,45 75,48 90,40 105,42 120,35 135,38 150,30 165,32 180,25 195,28 210,20 225,22 240,15 255,18 270,10 285,8 300,5 L300,80 L0,80 Z" fill="url(#wg)"/>
+            <polyline points="0,60 15,55 30,50 45,52 60,45 75,48 90,40 105,42 120,35 135,38 150,30 165,32 180,25 195,28 210,20 225,22 240,15 255,18 270,10 285,8 300,5" fill="none" stroke="#4ade80" stroke-width="2"/>
+            <circle cx="300" cy="5" r="3" fill="#4ade80"/>
+          </svg>
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:.6rem;color:var(--text-dim);margin-top:.25rem">
+            <span>20 sessions ago</span><span>Current</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 8: BROADCAST ANALYTICS ==================== -->
+<section class="slide" id="slide-8">
+  <div class="grid-bg grid-bg-gold"></div>
+  <div class="slide-inner">
+    <h2 class="reveal">From broadcast <span class="text-gold">to database.</span></h2>
+    <p class="reveal reveal-delay-1 text-muted" style="margin-top:.5rem;font-size:clamp(.85rem,1.3vw,1rem)">Automated pipeline from live video to queryable data.</p>
+
+    <div class="reveal reveal-delay-2" style="margin-top:2.5rem;overflow-x:auto">
+      <div class="pipeline" style="min-width:600px">
+        <div class="pipeline-node">
+          <div class="pipeline-dot">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="3" width="16" height="11" rx="2" stroke="#e8c547" stroke-width="1.2"/><polygon points="7,6 7,11 12,8.5" fill="#e8c547" opacity=".7"/></svg>
+          </div>
+          <div class="pipeline-label">Video Frame</div>
+        </div>
+        <div class="pipeline-arrow">&rarr;</div>
+        <div class="pipeline-node">
+          <div class="pipeline-dot">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="#4a9eff" stroke-width="1.2"/><circle cx="9" cy="9" r="2" fill="#4a9eff"/></svg>
+          </div>
+          <div class="pipeline-label">Computer Vision</div>
+          <div class="pipeline-accuracy">99.2%</div>
+        </div>
+        <div class="pipeline-arrow">&rarr;</div>
+        <div class="pipeline-node">
+          <div class="pipeline-dot">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="3" y="2" width="10" height="14" rx="2" stroke="#4ade80" stroke-width="1.2"/><text x="6" y="12" font-family="Roboto Condensed" font-size="7" fill="#4ade80" font-weight="700">A</text></svg>
+          </div>
+          <div class="pipeline-label">Card Detection</div>
+          <div class="pipeline-accuracy">99.5%</div>
+        </div>
+        <div class="pipeline-arrow">&rarr;</div>
+        <div class="pipeline-node">
+          <div class="pipeline-dot">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="14" height="5" rx="1" stroke="#a78bfa" stroke-width="1.2"/><rect x="2" y="9" width="14" height="5" rx="1" stroke="#a78bfa" stroke-width="1.2" opacity=".6"/></svg>
+          </div>
+          <div class="pipeline-label">Hand Assembly</div>
+          <div class="pipeline-accuracy">99.7%</div>
+        </div>
+        <div class="pipeline-arrow">&rarr;</div>
+        <div class="pipeline-node">
+          <div class="pipeline-dot">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><ellipse cx="9" cy="14" rx="7" ry="3" stroke="#22d3ee" stroke-width="1.2"/><ellipse cx="9" cy="9" rx="7" ry="3" stroke="#22d3ee" stroke-width="1.2"/><ellipse cx="9" cy="4" rx="7" ry="3" stroke="#22d3ee" stroke-width="1.2"/></svg>
+          </div>
+          <div class="pipeline-label">Database</div>
+          <div class="pipeline-accuracy">99.9%</div>
+        </div>
+        <div class="pipeline-arrow">&rarr;</div>
+        <div class="pipeline-node">
+          <div class="pipeline-dot">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><text x="3" y="13" font-family="IBM Plex Mono" font-size="10" fill="#f59e0b" font-weight="700">{}</text></svg>
+          </div>
+          <div class="pipeline-label">API</div>
+          <div class="pipeline-accuracy">Live</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-3" style="text-align:center;margin-top:2.5rem">
+      <div class="card" style="display:inline-block;padding:1.25rem 2rem">
+        <span style="font-family:var(--font-mono);font-size:clamp(.8rem,1.5vw,1.1rem);color:var(--text-muted)">
+          <span class="text-gold">12 hours</span> of footage &rarr; <span class="text-gold">106 hands</span> extracted in <span class="text-green">&lt; 4 hours</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 9: API & INTEGRATION ==================== -->
+<section class="slide" id="slide-9">
+  <div class="grid-bg"></div>
+  <div class="slide-inner">
+    <h2 class="reveal">Built for <span class="text-gold">developers.</span></h2>
+
+    <div class="reveal reveal-delay-1" style="margin-top:2rem;max-width:700px;margin-left:auto;margin-right:auto">
+      <div class="terminal">
+        <div class="terminal-header">
+          <div class="terminal-dot" style="background:#ef4444"></div>
+          <div class="terminal-dot" style="background:#f59e0b"></div>
+          <div class="terminal-dot" style="background:#4ade80"></div>
+          <span style="font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted);margin-left:.5rem">triton-data-api</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="comment">// Fetch tournament hands</span></div>
+          <div><span class="method">GET</span> <span class="url">/api/v3/tournaments/jeju-2025/hands</span></div>
+          <div>&nbsp;</div>
+          <div><span class="bracket">{</span></div>
+          <div>&nbsp;&nbsp;<span class="key">"hands"</span>: <span class="val-num">106</span>,</div>
+          <div>&nbsp;&nbsp;<span class="key">"format"</span>: <span class="val-str">"json"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="key">"includes"</span>: <span class="bracket">[</span><span class="val-str">"actions"</span>, <span class="val-str">"cards"</span>, <span class="val-str">"stacks"</span><span class="bracket">]</span>,</div>
+          <div>&nbsp;&nbsp;<span class="key">"response_ms"</span>: <span class="val-num">12</span></div>
+          <div><span class="bracket">}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Integration badges -->
+    <div class="reveal reveal-delay-2 integrations" style="margin-top:2rem">
+      <div class="int-badge" style="color:var(--blue)">Py</div>
+      <div class="int-badge" style="color:var(--gold)">JS</div>
+      <div class="int-badge" style="color:var(--blue)">R</div>
+      <div class="int-badge" style="color:var(--cyan)">TB</div>
+    </div>
+
+    <div class="reveal reveal-delay-3" style="text-align:center;margin-top:2rem">
+      <p style="font-family:var(--font-mono);font-size:clamp(.75rem,1.2vw,.9rem);color:var(--text-muted)">
+        <span class="text-gold">47</span> API endpoints &bull;
+        WebSocket real-time feed &bull;
+        GraphQL support
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 10: CLOSING ==================== -->
+<section class="slide" id="slide-10">
+  <div class="grid-bg grid-bg-gold"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(232,197,71,.05) 0%,transparent 55%);z-index:1"></div>
+  <div class="slide-inner" style="text-align:center">
+    <h2 class="reveal">The future of <span class="text-gold">poker intelligence.</span></h2>
+    <p class="reveal reveal-delay-1 text-muted" style="margin-top:1rem;max-width:500px;margin-left:auto;margin-right:auto;font-size:clamp(.9rem,1.5vw,1.1rem)">Every hand. Every player. Every insight. One platform.</p>
+
+    <div class="reveal reveal-delay-2" style="margin-top:2.5rem">
+      <button class="cta-btn" onclick="void(0)">Request API Access</button>
+    </div>
+
+    <div class="reveal reveal-delay-3" style="margin-top:2rem">
+      <p style="font-family:var(--font-mono);font-size:.85rem;color:var(--text-muted)">data@tritonpoker.com</p>
+    </div>
+
+    <div class="reveal reveal-delay-4" style="margin-top:3rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.05)">
+      <span style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-dim)">TRITON DATA v3.2 &bull; 2026 &bull; tritonpoker.com/data</span>
+    </div>
+
+    <!-- Gold border accent -->
+    <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:200px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);z-index:3"></div>
+  </div>
+</section>
+
+<script>
+(function(){
+  // Build nav dots
+  const totalSlides=10;
+  const nav=document.getElementById('nav-dots');
+  for(let i=1;i<=totalSlides;i++){
+    const d=document.createElement('button');
+    d.className='nav-dot';d.setAttribute('aria-label','Go to slide '+i);
+    d.addEventListener('click',()=>document.getElementById('slide-'+i).scrollIntoView({behavior:'smooth'}));
+    nav.appendChild(d);
+  }
+  const dots=nav.querySelectorAll('.nav-dot');
+
+  // Intersection observer for reveals + nav dots
+  const sections=document.querySelectorAll('.slide');
+  const revealObs=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.querySelectorAll('.reveal').forEach(r=>r.classList.add('visible'));
+        // Update nav dots
+        const idx=[...sections].indexOf(e.target);
+        dots.forEach((d,i)=>d.classList.toggle('active',i===idx));
+        // Trigger counters
+        e.target.querySelectorAll('.counter:not(.counted)').forEach(c=>{animateCounter(c);c.classList.add('counted')});
+      }
+    });
+  },{threshold:.3});
+  sections.forEach(s=>revealObs.observe(s));
+
+  // Progress bar
+  const prog=document.getElementById('progress');
+  window.addEventListener('scroll',()=>{
+    const h=document.documentElement.scrollHeight-window.innerHeight;
+    prog.style.width=h>0?(window.scrollY/h*100)+'%':'0%';
+  },{passive:true});
+
+  // Keyboard navigation
+  document.addEventListener('keydown',(e)=>{
+    const active=[...dots].findIndex(d=>d.classList.contains('active'));
+    if(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){
+      e.preventDefault();if(active<totalSlides-1)document.getElementById('slide-'+(active+2)).scrollIntoView({behavior:'smooth'});
+    }else if(e.key==='ArrowUp'||e.key==='PageUp'){
+      e.preventDefault();if(active>0)document.getElementById('slide-'+active).scrollIntoView({behavior:'smooth'});
+    }else if(e.key==='Home'){
+      e.preventDefault();document.getElementById('slide-1').scrollIntoView({behavior:'smooth'});
+    }else if(e.key==='End'){
+      e.preventDefault();document.getElementById('slide-'+totalSlides).scrollIntoView({behavior:'smooth'});
+    }
+  });
+
+  // Animated counters
+  function animateCounter(el){
+    const target=parseFloat(el.dataset.target);
+    const suffix=el.dataset.suffix||'';
+    const decimals=parseInt(el.dataset.decimals)||0;
+    const duration=1800;
+    const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(prefersReduced){el.textContent=formatNum(target,decimals)+suffix;return;}
+    const start=performance.now();
+    function step(ts){
+      const p=Math.min((ts-start)/duration,1);
+      const ease=1-Math.pow(1-p,3);
+      const val=ease*target;
+      el.textContent=formatNum(val,decimals)+suffix;
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function formatNum(n,dec){
+    if(dec>0)return n.toFixed(dec);
+    const v=Math.round(n);
+    return v>=1000?v.toLocaleString('en-US'):v.toString();
+  }
+
+  // Init first slide dots
+  if(dots[0])dots[0].classList.add('active');
+})();
+</script>
+</body>
+</html>

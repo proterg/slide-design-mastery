@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triton Poker Series — The Pinnacle of Poker</title>
+
+    <!-- Fonts: Roboto Condensed for display, Inter for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           THEME — Triton Poker: Luxury Dark + Gold
+           =========================================== */
+        :root {
+            /* Colors */
+            --bg-deep: #0a0a0a;
+            --bg-warm: #0d0b08;
+            --bg-card: rgba(212,175,55,0.04);
+            --bg-card-hover: rgba(212,175,55,0.08);
+            --text-primary: #f0ece4;
+            --text-secondary: rgba(240,236,228,0.55);
+            --text-dim: rgba(240,236,228,0.25);
+            --gold: #d4af37;
+            --gold-bright: #e8c547;
+            --gold-dim: rgba(212,175,55,0.15);
+            --champagne: #f5e6c8;
+            --deep-red: #8b1a1a;
+            --red-glow: rgba(139,26,26,0.25);
+            --gradient-gold: linear-gradient(135deg, #d4af37, #f5e6c8);
+            --gradient-gold-dark: linear-gradient(135deg, #d4af37 0%, #8b6914 100%);
+            --gradient-red-gold: linear-gradient(135deg, #8b1a1a, #d4af37);
+
+            /* Typography */
+            --font-display: 'Roboto Condensed', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --title-size: clamp(3.5rem, 10vw, 9rem);
+            --h1-size: clamp(2rem, 5vw, 4rem);
+            --h2-size: clamp(1.4rem, 3.5vw, 2.8rem);
+            --h3-size: clamp(1rem, 1.8vw, 1.4rem);
+            --body-size: clamp(0.8rem, 1.2vw, 1.05rem);
+            --small-size: clamp(0.65rem, 0.9vw, 0.85rem);
+            --metric-size: clamp(2.8rem, 7vw, 6rem);
+
+            /* Spacing */
+            --slide-padding: clamp(2rem, 5vw, 5rem);
+            --content-gap: clamp(1rem, 2.5vw, 2.5rem);
+
+            /* Animation */
+            --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-dramatic: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --dur-fast: 0.4s;
+            --dur-normal: 0.7s;
+            --dur-slow: 1.2s;
+        }
+
+        /* ===========================================
+           RESET & BASE
+           =========================================== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            height: 100%;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            height: 100%;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===========================================
+           SLIDE SYSTEM
+           =========================================== */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            padding: var(--slide-padding);
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+        }
+
+        .slide-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+        }
+
+        /* ===========================================
+           BACKGROUND EFFECTS
+           =========================================== */
+        .bg-warm-gradient {
+            background:
+                radial-gradient(ellipse at 20% 80%, rgba(212,175,55,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(139,26,26,0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(212,175,55,0.02) 0%, transparent 60%),
+                var(--bg-deep);
+        }
+
+        .bg-photo {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            z-index: 0;
+        }
+
+        .bg-photo-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        /* Gold shimmer particles */
+        .gold-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .gold-orb-1 { width: 500px; height: 500px; background: rgba(212,175,55,0.08); top: -10%; right: -5%; }
+        .gold-orb-2 { width: 400px; height: 400px; background: rgba(139,26,26,0.06); bottom: -15%; left: -5%; }
+        .gold-orb-3 { width: 300px; height: 300px; background: rgba(245,230,200,0.04); top: 30%; left: 60%; }
+
+        /* Noise texture overlay */
+        .slide::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.3;
+        }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        .display-title {
+            font-family: var(--font-display);
+            font-size: var(--title-size);
+            font-weight: 900;
+            line-height: 0.9;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: var(--h1-size);
+            font-weight: 900;
+            line-height: 1.0;
+            letter-spacing: 0.06em;
+            color: var(--text-primary);
+        }
+
+        .slide-heading {
+            font-family: var(--font-display);
+            font-size: var(--h2-size);
+            font-weight: 500;
+            line-height: 1.2;
+            letter-spacing: 0.03em;
+        }
+
+        .label {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .body-text {
+            font-size: var(--body-size);
+            line-height: 1.7;
+            color: var(--text-secondary);
+            max-width: 600px;
+        }
+
+        .text-gold {
+            color: var(--gold);
+        }
+
+        .text-champagne {
+            color: var(--champagne);
+        }
+
+        .text-gradient-gold {
+            background: var(--gradient-gold);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Gold divider */
+        .gold-divider {
+            width: 80px;
+            height: 1px;
+            background: var(--gradient-gold);
+            opacity: 0.6;
+        }
+
+        .gold-divider-wide {
+            width: 120px;
+            height: 2px;
+            background: var(--gradient-gold);
+        }
+
+        /* ===========================================
+           REVEAL ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity var(--dur-normal) var(--ease-expo),
+                        transform var(--dur-normal) var(--ease-expo);
+        }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.92);
+            transition: opacity var(--dur-normal) var(--ease-expo),
+                        transform var(--dur-slow) var(--ease-expo);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-60px);
+            transition: opacity var(--dur-normal) var(--ease-expo),
+                        transform var(--dur-normal) var(--ease-expo);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(60px);
+            transition: opacity var(--dur-normal) var(--ease-expo),
+                        transform var(--dur-normal) var(--ease-expo);
+        }
+
+        .reveal-blur {
+            opacity: 0;
+            filter: blur(12px);
+            transform: translateY(20px);
+            transition: opacity var(--dur-slow) var(--ease-expo),
+                        filter var(--dur-slow) var(--ease-expo),
+                        transform var(--dur-slow) var(--ease-expo);
+        }
+
+        .slide.visible .reveal,
+        .slide.visible .reveal-scale,
+        .slide.visible .reveal-left,
+        .slide.visible .reveal-right,
+        .slide.visible .reveal-blur {
+            opacity: 1;
+            transform: translateY(0) translateX(0) scale(1);
+            filter: blur(0);
+        }
+
+        /* Stagger delays */
+        .d1 { transition-delay: 0.1s !important; }
+        .d2 { transition-delay: 0.2s !important; }
+        .d3 { transition-delay: 0.3s !important; }
+        .d4 { transition-delay: 0.4s !important; }
+        .d5 { transition-delay: 0.5s !important; }
+        .d6 { transition-delay: 0.6s !important; }
+        .d7 { transition-delay: 0.7s !important; }
+        .d8 { transition-delay: 0.8s !important; }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .reveal, .reveal-scale, .reveal-left, .reveal-right, .reveal-blur {
+                transition: opacity 0.3s ease !important;
+                transform: none !important;
+                filter: none !important;
+            }
+            .gold-shimmer::before { animation: none !important; }
+            .timeline-progress-fill { animation: none !important; }
+        }
+
+        /* ===========================================
+           PROGRESS BAR
+           =========================================== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: var(--gradient-gold);
+            z-index: 1000;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 15px var(--gold-dim);
+        }
+
+        /* ===========================================
+           NAV DOTS
+           =========================================== */
+        .nav-dots {
+            position: fixed;
+            right: clamp(12px, 2vw, 24px);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(240,236,228,0.15);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s var(--ease-expo);
+            padding: 0;
+        }
+
+        .nav-dot.active {
+            background: var(--gold);
+            box-shadow: 0 0 12px var(--gold-dim);
+            transform: scale(1.4);
+        }
+
+        .nav-dot:hover { background: rgba(212,175,55,0.5); }
+
+        /* ===========================================
+           SLIDE COUNTER
+           =========================================== */
+        .slide-counter {
+            position: fixed;
+            bottom: clamp(16px, 2vh, 28px);
+            right: clamp(16px, 2vw, 28px);
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            color: var(--text-dim);
+            z-index: 100;
+            letter-spacing: 0.1em;
+        }
+
+        .slide-counter .current { color: var(--gold); font-weight: 600; }
+
+        /* ===========================================
+           KEYBOARD HINT
+           =========================================== */
+        .keyboard-hint {
+            position: fixed;
+            bottom: clamp(16px, 2vh, 28px);
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: var(--small-size);
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 100;
+            transition: opacity 0.5s ease;
+        }
+
+        .keyboard-hint kbd {
+            padding: 2px 8px;
+            border: 1px solid rgba(212,175,55,0.2);
+            border-radius: 4px;
+            font-family: var(--font-body);
+            font-size: inherit;
+            color: var(--gold);
+            background: rgba(212,175,55,0.05);
+        }
+
+        .keyboard-hint.hidden { opacity: 0; pointer-events: none; }
+
+        /* ===========================================
+           SLIDE 1: TITLE — Cinematic Hero
+           =========================================== */
+        .title-slide {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: var(--bg-deep);
+        }
+
+        .title-slide .slide-content {
+            align-items: center;
+            gap: clamp(0.8rem, 1.5vh, 1.5rem);
+        }
+
+        .title-slide .slide-inner {
+            align-items: center;
+            gap: clamp(0.8rem, 1.5vh, 1.5rem);
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(5rem, 16vw, 14rem);
+            font-weight: 900;
+            line-height: 0.85;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--gold);
+            position: relative;
+        }
+
+        .hero-title .gold-shimmer {
+            position: relative;
+            display: inline-block;
+        }
+
+        .gold-shimmer::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                105deg,
+                transparent 30%,
+                rgba(245,230,200,0.3) 45%,
+                rgba(245,230,200,0.5) 50%,
+                rgba(245,230,200,0.3) 55%,
+                transparent 70%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shimmer 4s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { opacity: 0; transform: translateX(-100%); }
+            50% { opacity: 1; transform: translateX(100%); }
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-display);
+            font-size: clamp(1.2rem, 2.5vw, 2rem);
+            font-weight: 300;
+            font-style: italic;
+            color: var(--champagne);
+            letter-spacing: 0.08em;
+        }
+
+        .hero-est {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        /* Trident logo */
+        .trident-logo svg {
+            width: clamp(40px, 5vw, 60px);
+            height: auto;
+        }
+
+        .trident-logo-large svg {
+            width: clamp(80px, 10vw, 140px);
+            height: auto;
+        }
+
+        /* ===========================================
+           SLIDE 2: HERITAGE
+           =========================================== */
+        .heritage-slide .slide-inner {
+            gap: clamp(1.2rem, 2.5vh, 2.5rem);
+        }
+
+        .heritage-content {
+            display: flex;
+            gap: clamp(2rem, 5vw, 5rem);
+            align-items: flex-start;
+        }
+
+        .heritage-text {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.8rem, 1.5vh, 1.5rem);
+        }
+
+        .heritage-watermark {
+            flex: 0 0 auto;
+            opacity: 0.06;
+        }
+
+        .heritage-watermark svg {
+            width: clamp(120px, 20vw, 300px);
+            height: auto;
+        }
+
+        /* ===========================================
+           SLIDE 3: EVENTS — Location Grid
+           =========================================== */
+        .events-slide .slide-inner {
+            gap: clamp(1.5rem, 3vh, 3rem);
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(10px, 1.5vw, 20px);
+        }
+
+        .event-card {
+            padding: clamp(1rem, 2vh, 1.8rem);
+            background: var(--bg-card);
+            border: 1px solid rgba(212,175,55,0.08);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(6px, 1vh, 12px);
+            transition: all 0.4s var(--ease-expo);
+        }
+
+        .event-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-4px);
+            border-color: rgba(212,175,55,0.25);
+        }
+
+        .event-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .event-pin svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .event-location {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.03em;
+        }
+
+        .event-year {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            color: var(--gold);
+            font-weight: 600;
+            letter-spacing: 0.1em;
+        }
+
+        /* ===========================================
+           SLIDE 4: METRICS
+           =========================================== */
+        .metrics-slide .slide-inner {
+            gap: clamp(1.5rem, 3vh, 3rem);
+            align-items: center;
+            text-align: center;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(12px, 2vw, 30px);
+            width: 100%;
+        }
+
+        .metric-card {
+            padding: clamp(1rem, 2vh, 2rem) clamp(0.5rem, 1vw, 1rem);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(4px, 0.8vh, 10px);
+            position: relative;
+        }
+
+        .metric-card::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 20%;
+            height: 60%;
+            width: 1px;
+            background: rgba(212,175,55,0.12);
+        }
+
+        .metric-card:last-child::after { display: none; }
+
+        .metric-icon {
+            margin-bottom: clamp(4px, 0.8vh, 10px);
+        }
+
+        .metric-icon svg {
+            width: 32px;
+            height: 32px;
+            opacity: 0.5;
+        }
+
+        .metric-value {
+            font-family: var(--font-display);
+            font-size: var(--metric-size);
+            font-weight: 400;
+            line-height: 1;
+            color: var(--gold);
+            letter-spacing: 0.02em;
+        }
+
+        .metric-label {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        /* ===========================================
+           SLIDE 5: RECORDS
+           =========================================== */
+        .records-slide .slide-inner {
+            gap: clamp(1.5rem, 3vh, 3rem);
+        }
+
+        .records-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(12px, 2vh, 24px);
+        }
+
+        .record-item {
+            padding: clamp(1rem, 2vh, 1.8rem) clamp(1.2rem, 2vw, 2rem);
+            background: var(--bg-card);
+            border: 1px solid rgba(212,175,55,0.08);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: clamp(1rem, 2vw, 2rem);
+            transition: all 0.4s var(--ease-expo);
+        }
+
+        .record-item:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(212,175,55,0.2);
+        }
+
+        .record-number {
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 400;
+            color: var(--gold);
+            white-space: nowrap;
+            min-width: clamp(120px, 18vw, 220px);
+            letter-spacing: 0.02em;
+        }
+
+        .record-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .record-title {
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .record-desc {
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+        }
+
+        /* ===========================================
+           SLIDE 6: BROADCAST
+           =========================================== */
+        .broadcast-slide .slide-inner {
+            gap: clamp(1.5rem, 3vh, 3rem);
+            align-items: center;
+            text-align: center;
+        }
+
+        .broadcast-stats {
+            display: flex;
+            gap: clamp(1.5rem, 4vw, 4rem);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .broadcast-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(4px, 0.8vh, 10px);
+        }
+
+        .broadcast-stat-value {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 400;
+            color: var(--gold);
+            letter-spacing: 0.02em;
+        }
+
+        .broadcast-stat-label {
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        .broadcast-partner {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border: 1px solid rgba(212,175,55,0.15);
+            border-radius: 100px;
+            font-size: var(--small-size);
+            color: var(--champagne);
+            letter-spacing: 0.08em;
+        }
+
+        .play-icon svg {
+            width: clamp(48px, 6vw, 72px);
+            height: clamp(48px, 6vw, 72px);
+        }
+
+        /* ===========================================
+           SLIDE 7: EXPERIENCE — Feature Cards
+           =========================================== */
+        .experience-slide .slide-inner {
+            gap: clamp(1.5rem, 3vh, 3rem);
+        }
+
+        .experience-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(10px, 1.5vw, 20px);
+        }
+
+        .experience-card {
+            padding: clamp(1.2rem, 2vh, 2rem);
+            background: var(--bg-card);
+            border: 1px solid rgba(212,175,55,0.08);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: clamp(8px, 1.2vh, 16px);
+            transition: all 0.4s var(--ease-expo);
+        }
+
+        .experience-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-4px);
+            border-color: rgba(212,175,55,0.25);
+        }
+
+        .experience-icon {
+            width: clamp(44px, 5vw, 60px);
+            height: clamp(44px, 5vw, 60px);
+            border-radius: 50%;
+            background: var(--gold-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .experience-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .experience-card h4 {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.03em;
+        }
+
+        .experience-card p {
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* ===========================================
+           SLIDE 8: PARTNERS — Monogram Grid
+           =========================================== */
+        .partners-slide .slide-inner {
+            gap: clamp(1.5rem, 3vh, 3rem);
+            align-items: center;
+            text-align: center;
+        }
+
+        .partners-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: clamp(12px, 2vw, 24px);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .partner-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(6px, 1vh, 12px);
+        }
+
+        .partner-logo {
+            width: clamp(56px, 7vw, 80px);
+            height: clamp(56px, 7vw, 80px);
+            border-radius: 50%;
+            background: rgba(212,175,55,0.06);
+            border: 1px solid rgba(212,175,55,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s var(--ease-expo);
+        }
+
+        .partner-logo:hover {
+            border-color: rgba(212,175,55,0.4);
+            background: rgba(212,175,55,0.1);
+            transform: translateY(-3px);
+        }
+
+        .partner-monogram {
+            font-family: var(--font-display);
+            font-size: clamp(1rem, 1.8vw, 1.4rem);
+            font-weight: 600;
+            color: var(--gold);
+            letter-spacing: 0.08em;
+        }
+
+        .partner-name {
+            font-family: var(--font-body);
+            font-size: calc(var(--small-size) * 0.9);
+            color: var(--text-dim);
+            letter-spacing: 0.05em;
+        }
+
+        /* ===========================================
+           SLIDE 9: SEASON — Timeline
+           =========================================== */
+        .season-slide .slide-inner {
+            gap: clamp(1.5rem, 3vh, 3rem);
+        }
+
+        .season-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: relative;
+            padding-left: clamp(30px, 4vw, 50px);
+        }
+
+        .season-timeline::before {
+            content: '';
+            position: absolute;
+            left: clamp(8px, 1.2vw, 14px);
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(212,175,55,0.12);
+        }
+
+        .timeline-progress {
+            position: absolute;
+            left: clamp(8px, 1.2vw, 14px);
+            top: 0;
+            width: 2px;
+            background: var(--gold);
+            z-index: 1;
+        }
+
+        .timeline-progress-fill {
+            height: 0;
+            width: 100%;
+            background: var(--gradient-gold);
+            transition: height 2s var(--ease-expo);
+        }
+
+        .slide.visible .timeline-progress-fill {
+            height: 100%;
+        }
+
+        .timeline-item {
+            padding: clamp(1rem, 2vh, 1.8rem) 0;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: calc(-1 * clamp(30px, 4vw, 50px) + clamp(4px, 0.7vw, 10px));
+            top: clamp(1.2rem, 2.2vh, 2rem);
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--gold);
+            border: 2px solid var(--bg-deep);
+            z-index: 2;
+        }
+
+        .timeline-quarter {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .timeline-event {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.03em;
+        }
+
+        .timeline-note {
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-top: 4px;
+        }
+
+        /* ===========================================
+           SLIDE 10: CLOSING
+           =========================================== */
+        .closing-slide {
+            text-align: center;
+        }
+
+        .closing-slide .slide-inner {
+            align-items: center;
+            gap: clamp(1rem, 2vh, 2rem);
+        }
+
+        .closing-tagline {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 300;
+            font-style: italic;
+            line-height: 1.0;
+            color: var(--champagne);
+            letter-spacing: 0.05em;
+        }
+
+        .closing-contact {
+            font-size: var(--body-size);
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+        }
+
+        .closing-contact a {
+            color: var(--gold);
+            text-decoration: none;
+            border-bottom: 1px solid rgba(212,175,55,0.3);
+            transition: border-color 0.3s ease;
+        }
+
+        .closing-contact a:hover {
+            border-color: var(--gold);
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: clamp(12px, 1.5vh, 18px) clamp(28px, 3vw, 48px);
+            background: var(--gradient-gold-dark);
+            border: none;
+            border-radius: 100px;
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            font-weight: 600;
+            color: var(--bg-deep);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s var(--ease-expo);
+            text-decoration: none;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(212,175,55,0.3);
+        }
+
+        /* ===========================================
+           RESPONSIVE
+           =========================================== */
+        @media (max-width: 900px) {
+            .events-grid { grid-template-columns: repeat(2, 1fr); }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .metric-card:nth-child(2)::after { display: none; }
+            .experience-grid { grid-template-columns: repeat(2, 1fr); }
+            .partners-grid { grid-template-columns: repeat(3, 1fr); }
+            .heritage-content { flex-direction: column; }
+            .heritage-watermark { display: none; }
+        }
+
+        @media (max-width: 600px) {
+            .events-grid { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .experience-grid { grid-template-columns: 1fr; }
+            .partners-grid { grid-template-columns: repeat(3, 1fr); }
+            .broadcast-stats { flex-direction: column; align-items: center; }
+            .record-item { flex-direction: column; text-align: center; }
+            .record-number { min-width: auto; }
+            .nav-dots, .keyboard-hint { display: none; }
+        }
+
+        @media (max-width: 400px) {
+            .partners-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progress" style="width: 10%"></div>
+
+    <!-- Nav Dots -->
+    <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+
+    <!-- Slide Counter -->
+    <div class="slide-counter">
+        <span class="current" id="slideNum">01</span> / <span id="slideTotal">10</span>
+    </div>
+
+    <!-- Keyboard Hint -->
+    <div class="keyboard-hint" id="keyHint">
+        <kbd>&darr;</kbd> Scroll to explore
+    </div>
+
+    <!-- ==========================================
+         SLIDE 1: TITLE
+         ========================================== -->
+    <section class="slide title-slide" id="slide-1">
+        <div class="bg-photo" style="background-image: url('https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1920&q=80');"></div>
+        <div class="bg-photo-overlay" style="background: linear-gradient(to bottom, rgba(10,10,10,0.7) 0%, rgba(10,10,10,0.85) 50%, rgba(10,10,10,0.95) 100%);"></div>
+        <div class="gold-orb gold-orb-1"></div>
+        <div class="gold-orb gold-orb-2"></div>
+
+        <div class="slide-content">
+            <div class="slide-inner">
+                <!-- Trident SVG -->
+                <div class="trident-logo reveal d1">
+                    <svg viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M30 80 L30 30 M30 30 L30 8 M30 8 L20 0 M30 8 L30 0 M30 8 L40 0 M20 0 L20 22 M40 0 L40 22 M18 18 Q30 26 42 18" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <h1 class="hero-title reveal-blur d2">
+                    <span class="gold-shimmer">Triton</span><br>Poker
+                </h1>
+
+                <p class="hero-subtitle reveal d3">The Pinnacle of Poker</p>
+
+                <div class="gold-divider reveal d4"></div>
+
+                <p class="hero-est reveal d5">Est. 2015 &bull; Invitation Only</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 2: HERITAGE
+         ========================================== -->
+    <section class="slide heritage-slide bg-warm-gradient" id="slide-2">
+        <div class="gold-orb gold-orb-3"></div>
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">Heritage</div>
+                <h2 class="section-title reveal d2" style="max-width: 700px;">A decade of defining poker's highest stakes.</h2>
+                <div class="gold-divider-wide reveal d3"></div>
+                <div class="heritage-content">
+                    <div class="heritage-text">
+                        <p class="body-text reveal d4">
+                            Founded in 2015 by Paul Phua, Triton Poker was born from a singular vision: create a tournament series where the world's best compete at the highest possible level, in settings worthy of the game's grandeur.
+                        </p>
+                        <p class="body-text reveal d5">
+                            From intimate beginnings in Manila to record-breaking events across three continents, Triton has redefined what a poker tournament can be. Every detail is curated. Every hand is historic. The buy-ins start where others end.
+                        </p>
+                        <p class="body-text reveal d6" style="color: var(--gold); font-style: italic; font-family: var(--font-display); font-size: clamp(0.95rem, 1.5vw, 1.2rem);">
+                            "We wanted to build something that had never existed in poker before."
+                        </p>
+                    </div>
+                    <div class="heritage-watermark reveal-scale d5">
+                        <svg viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M100 280 L100 100 M100 100 L100 28 M100 28 L65 0 M100 28 L100 0 M100 28 L135 0 M65 0 L65 75 M135 0 L135 75 M58 65 Q100 88 142 65" stroke="#d4af37" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 3: GLOBAL EVENTS
+         ========================================== -->
+    <section class="slide events-slide bg-warm-gradient" id="slide-3">
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">Global Events</div>
+                <h2 class="section-title reveal d2">7 Continents. One Standard.</h2>
+                <div class="gold-divider reveal d3"></div>
+
+                <div class="events-grid" style="margin-top: clamp(0.5rem, 1vh, 1rem);">
+                    <!-- Jeju 2025 -->
+                    <div class="event-card reveal d3">
+                        <div class="event-card-header">
+                            <div class="event-pin">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </div>
+                            <span class="event-year">2025</span>
+                        </div>
+                        <div class="event-location">Jeju, South Korea</div>
+                    </div>
+
+                    <!-- Montenegro 2024 -->
+                    <div class="event-card reveal d4">
+                        <div class="event-card-header">
+                            <div class="event-pin">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </div>
+                            <span class="event-year">2024</span>
+                        </div>
+                        <div class="event-location">Montenegro</div>
+                    </div>
+
+                    <!-- London 2024 -->
+                    <div class="event-card reveal d5">
+                        <div class="event-card-header">
+                            <div class="event-pin">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </div>
+                            <span class="event-year">2024</span>
+                        </div>
+                        <div class="event-location">London, UK</div>
+                    </div>
+
+                    <!-- Madrid 2023 -->
+                    <div class="event-card reveal d5">
+                        <div class="event-card-header">
+                            <div class="event-pin">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </div>
+                            <span class="event-year">2023</span>
+                        </div>
+                        <div class="event-location">Madrid, Spain</div>
+                    </div>
+
+                    <!-- Cyprus 2022 -->
+                    <div class="event-card reveal d6">
+                        <div class="event-card-header">
+                            <div class="event-pin">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </div>
+                            <span class="event-year">2022</span>
+                        </div>
+                        <div class="event-location">Cyprus</div>
+                    </div>
+
+                    <!-- Hanoi 2023 -->
+                    <div class="event-card reveal d7">
+                        <div class="event-card-header">
+                            <div class="event-pin">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </div>
+                            <span class="event-year">2023</span>
+                        </div>
+                        <div class="event-location">Hanoi, Vietnam</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 4: BY THE NUMBERS
+         ========================================== -->
+    <section class="slide metrics-slide bg-warm-gradient" id="slide-4">
+        <div class="gold-orb gold-orb-1"></div>
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">By The Numbers</div>
+                <h2 class="section-title reveal d2">A legacy measured in billions.</h2>
+                <div class="gold-divider reveal d3"></div>
+
+                <div class="metrics-grid" style="margin-top: clamp(0.5rem, 1vh, 1rem);">
+                    <!-- Prize Money -->
+                    <div class="metric-card reveal d3">
+                        <div class="metric-icon">
+                            <svg viewBox="0 0 32 32" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 3 L19.5 10.5 L28 11.5 L21.5 17.5 L23.5 26 L16 22 L8.5 26 L10.5 17.5 L4 11.5 L12.5 10.5 Z"/>
+                            </svg>
+                        </div>
+                        <div class="metric-value" data-count="2.8" data-prefix="$" data-suffix="B+" data-decimals="1">$0B+</div>
+                        <div class="metric-label">Total Prize Money</div>
+                    </div>
+
+                    <!-- Events -->
+                    <div class="metric-card reveal d4">
+                        <div class="metric-icon">
+                            <svg viewBox="0 0 32 32" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="6" width="24" height="22" rx="3"/><path d="M4 13h24"/><path d="M10 3v5"/><path d="M22 3v5"/>
+                            </svg>
+                        </div>
+                        <div class="metric-value" data-count="47" data-suffix=" Events">0 Events</div>
+                        <div class="metric-label">Since 2015</div>
+                    </div>
+
+                    <!-- Largest Buy-in -->
+                    <div class="metric-card reveal d5">
+                        <div class="metric-icon">
+                            <svg viewBox="0 0 32 32" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="16" cy="16" r="12"/><path d="M16 8v16"/><path d="M12 12h6a3 3 0 0 1 0 6h-6"/><path d="M12 18h7a3 3 0 0 1 0 6h-7"/>
+                            </svg>
+                        </div>
+                        <div class="metric-value" data-count="1" data-prefix="$" data-suffix="M+" data-decimals="0">$0M+</div>
+                        <div class="metric-label">Largest Buy-In</div>
+                    </div>
+
+                    <!-- Players -->
+                    <div class="metric-card reveal d6">
+                        <div class="metric-icon">
+                            <svg viewBox="0 0 32 32" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="10" r="4"/><circle cx="22" cy="10" r="4"/><path d="M4 26c0-5 4-9 8-9s8 4 8 9"/><path d="M18 17c4 0 8 4 8 9"/>
+                            </svg>
+                        </div>
+                        <div class="metric-value" data-count="12000" data-suffix="+">0+</div>
+                        <div class="metric-label">Unique Players</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 5: RECORD BREAKERS
+         ========================================== -->
+    <section class="slide records-slide bg-warm-gradient" id="slide-5">
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">Record Breakers</div>
+                <h2 class="section-title reveal d2">Records that define an era.</h2>
+                <div class="gold-divider reveal d3"></div>
+
+                <div class="records-list" style="margin-top: clamp(0.5rem, 1vh, 1rem);">
+                    <div class="record-item reveal d4">
+                        <div class="record-number">$3.1M</div>
+                        <div class="record-detail">
+                            <div class="record-title">Largest Pot in Televised Poker</div>
+                            <div class="record-desc">A single hand worth more than most tournament prize pools.</div>
+                        </div>
+                    </div>
+
+                    <div class="record-item reveal d5">
+                        <div class="record-number">$16.7M</div>
+                        <div class="record-detail">
+                            <div class="record-title">Biggest Single Tournament Prize</div>
+                            <div class="record-desc">Bryn Kenney, Triton Million London, 2019.</div>
+                        </div>
+                    </div>
+
+                    <div class="record-item reveal d6">
+                        <div class="record-number">128</div>
+                        <div class="record-detail">
+                            <div class="record-title">Most Entries at $100K+ Buy-In</div>
+                            <div class="record-desc">Proving the appetite for the highest stakes in the game.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 6: THE BROADCAST
+         ========================================== -->
+    <section class="slide broadcast-slide bg-warm-gradient" id="slide-6">
+        <div class="gold-orb gold-orb-2"></div>
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">The Broadcast</div>
+                <h2 class="section-title reveal d2" style="font-style: italic;">Poker as cinema.</h2>
+                <div class="gold-divider reveal d3"></div>
+
+                <!-- Play icon -->
+                <div class="play-icon reveal-scale d3" style="margin: clamp(0.5rem, 1vh, 1rem) 0;">
+                    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="40" cy="40" r="38" stroke="#d4af37" stroke-width="2" opacity="0.4"/>
+                        <circle cx="40" cy="40" r="30" stroke="#d4af37" stroke-width="1.5" opacity="0.2"/>
+                        <polygon points="34,26 58,40 34,54" fill="#d4af37" opacity="0.9"/>
+                    </svg>
+                </div>
+
+                <div class="broadcast-stats reveal d4">
+                    <div class="broadcast-stat">
+                        <div class="broadcast-stat-value" data-count="500" data-suffix="M+">0M+</div>
+                        <div class="broadcast-stat-label">YouTube Views</div>
+                    </div>
+                    <div class="broadcast-stat">
+                        <div class="broadcast-stat-value" data-count="2.1" data-suffix="M" data-decimals="1">0M</div>
+                        <div class="broadcast-stat-label">Subscribers</div>
+                    </div>
+                    <div class="broadcast-stat">
+                        <div class="broadcast-stat-value" data-count="150" data-suffix="+">0+</div>
+                        <div class="broadcast-stat-label">Countries</div>
+                    </div>
+                </div>
+
+                <div class="broadcast-partner reveal d5">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                        <rect x="2" y="4" width="16" height="12" rx="2"/><polygon points="8,8 14,10 8,12" fill="#d4af37"/>
+                    </svg>
+                    In partnership with PokerGO
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 7: THE EXPERIENCE
+         ========================================== -->
+    <section class="slide experience-slide bg-warm-gradient" id="slide-7">
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">The Experience</div>
+                <h2 class="section-title reveal d2" style="font-style: italic;">Beyond the felt.</h2>
+                <div class="gold-divider reveal d3"></div>
+
+                <div class="experience-grid" style="margin-top: clamp(0.5rem, 1vh, 1rem);">
+                    <!-- Private Dining -->
+                    <div class="experience-card reveal d3">
+                        <div class="experience-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                            </svg>
+                        </div>
+                        <h4>Private Dining</h4>
+                        <p>Michelin-starred chefs craft exclusive menus for every series.</p>
+                    </div>
+
+                    <!-- Concierge -->
+                    <div class="experience-card reveal d4">
+                        <div class="experience-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 20H6a2 2 0 0 1-2-2V8l6-5 6 5v10a2 2 0 0 1-2 2z"/><path d="M2 20h20"/><path d="M12 3v3"/><circle cx="12" cy="12" r="2"/>
+                            </svg>
+                        </div>
+                        <h4>Concierge</h4>
+                        <p>24/7 personal concierge handles every detail, on and off the table.</p>
+                    </div>
+
+                    <!-- Luxury Accommodation -->
+                    <div class="experience-card reveal d5">
+                        <div class="experience-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7"/><path d="M3 14h18"/><path d="M3 7l9-4 9 4"/><rect x="7" y="14" width="4" height="6" rx="1"/><rect x="13" y="14" width="4" height="3" rx="1"/>
+                            </svg>
+                        </div>
+                        <h4>Luxury Suites</h4>
+                        <p>Five-star resort partnerships with penthouse-level accommodations.</p>
+                    </div>
+
+                    <!-- Exclusive Events -->
+                    <div class="experience-card reveal d6">
+                        <div class="experience-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 22h8"/><path d="M12 17v5"/><path d="M7 2h10"/><path d="M17 2v5.8c0 .4-.2.8-.5 1l-4 3.2a1 1 0 0 1-1.2 0l-4-3.2a1.5 1.5 0 0 1-.3-1V2"/><path d="M5 10c-1.5 1-2 3.3-2 5 0 1.7.7 3 2 3h1"/><path d="M19 10c1.5 1 2 3.3 2 5 0 1.7-.7 3-2 3h-1"/>
+                            </svg>
+                        </div>
+                        <h4>Exclusive Galas</h4>
+                        <p>Championship dinners, yacht parties, and invitation-only gatherings.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 8: PARTNERS
+         ========================================== -->
+    <section class="slide partners-slide bg-warm-gradient" id="slide-8">
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">Partners</div>
+                <h2 class="section-title reveal d2">Partners in excellence.</h2>
+                <div class="gold-divider reveal d3"></div>
+
+                <div class="partners-grid" style="margin-top: clamp(0.5rem, 1vh, 1rem);">
+                    <div class="partner-item reveal d3">
+                        <div class="partner-logo"><span class="partner-monogram">WPT</span></div>
+                        <span class="partner-name">WPT</span>
+                    </div>
+                    <div class="partner-item reveal d4">
+                        <div class="partner-logo"><span class="partner-monogram">PG</span></div>
+                        <span class="partner-name">PokerGO</span>
+                    </div>
+                    <div class="partner-item reveal d4">
+                        <div class="partner-logo"><span class="partner-monogram">H</span></div>
+                        <span class="partner-name">Hublot</span>
+                    </div>
+                    <div class="partner-item reveal d5">
+                        <div class="partner-logo"><span class="partner-monogram">RR</span></div>
+                        <span class="partner-name">Rolls-Royce</span>
+                    </div>
+                    <div class="partner-item reveal d5">
+                        <div class="partner-logo"><span class="partner-monogram">DP</span></div>
+                        <span class="partner-name">Dom P&eacute;rignon</span>
+                    </div>
+                    <div class="partner-item reveal d6">
+                        <div class="partner-logo"><span class="partner-monogram">B</span></div>
+                        <span class="partner-name">Bellagio</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 9: 2026 SEASON
+         ========================================== -->
+    <section class="slide season-slide bg-warm-gradient" id="slide-9">
+        <div class="gold-orb gold-orb-3"></div>
+        <div class="slide-content">
+            <div class="slide-inner">
+                <div class="label reveal d1">2026 Season</div>
+                <h2 class="section-title reveal d2" style="font-style: italic;">The next chapter.</h2>
+                <div class="gold-divider reveal d3"></div>
+
+                <div class="season-timeline reveal d4" style="margin-top: clamp(0.5rem, 1vh, 1rem);">
+                    <div class="timeline-progress">
+                        <div class="timeline-progress-fill"></div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-quarter">Q1 2026</div>
+                        <div class="timeline-event">Jeju, South Korea</div>
+                        <div class="timeline-note">Super High Roller Series &mdash; $250K Main Event</div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-quarter">Q2 2026</div>
+                        <div class="timeline-event">Montenegro</div>
+                        <div class="timeline-note">Mediterranean Series &mdash; returning to the Adriatic coast</div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-quarter">Q3 2026</div>
+                        <div class="timeline-event">London, United Kingdom</div>
+                        <div class="timeline-note">The British Series &mdash; $100K-$1M buy-in events</div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-quarter">Q4 2026</div>
+                        <div class="timeline-event">TBA</div>
+                        <div class="timeline-note" style="color: var(--gold);">Something unprecedented.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 10: CLOSING
+         ========================================== -->
+    <section class="slide closing-slide" id="slide-10">
+        <div class="bg-photo" style="background-image: url('https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=1920&q=80');"></div>
+        <div class="bg-photo-overlay" style="background: linear-gradient(to bottom, rgba(10,10,10,0.85) 0%, rgba(10,10,10,0.9) 40%, rgba(10,10,10,0.95) 100%);"></div>
+        <div class="gold-orb gold-orb-1"></div>
+
+        <div class="slide-content">
+            <div class="slide-inner">
+                <!-- Trident Large -->
+                <div class="trident-logo-large reveal-scale d1">
+                    <svg viewBox="0 0 120 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M60 160 L60 60 M60 60 L60 16 M60 16 L40 0 M60 16 L60 0 M60 16 L80 0 M40 0 L40 44 M80 0 L80 44 M36 36 Q60 52 84 36" stroke="#d4af37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+                    </svg>
+                </div>
+
+                <div class="closing-tagline reveal-blur d2">Where legends play.</div>
+
+                <div class="gold-divider-wide reveal d3"></div>
+
+                <div class="closing-contact reveal d4">
+                    <a href="mailto:events@tritonpoker.com">events@tritonpoker.com</a>
+                </div>
+
+                <a href="#" class="cta-button reveal d5">
+                    Request an Invitation
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                        <path d="M5 10h10M12 6l4 4-4 4"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         JAVASCRIPT: Deck Engine
+         ========================================== -->
+    <script>
+        class TritonDeck {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.totalSlides = this.slides.length;
+                this.currentSlide = 0;
+
+                this.progressBar = document.getElementById('progress');
+                this.slideNum = document.getElementById('slideNum');
+                this.slideTotal = document.getElementById('slideTotal');
+                this.keyHint = document.getElementById('keyHint');
+
+                this.slideTotal.textContent = String(this.totalSlides).padStart(2, '0');
+
+                this.createNavDots();
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupCounters();
+                this.hideHintAfterDelay();
+            }
+
+            /* --- Nav Dots --- */
+            createNavDots() {
+                const nav = document.getElementById('navDots');
+                this.slides.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+                    dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+                    dot.addEventListener('click', () => {
+                        this.slides[i].scrollIntoView({ behavior: 'smooth' });
+                    });
+                    nav.appendChild(dot);
+                });
+                this.dots = nav.querySelectorAll('.nav-dot');
+            }
+
+            /* --- Intersection Observer --- */
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            const idx = Array.from(this.slides).indexOf(entry.target);
+                            this.currentSlide = idx;
+                            this.updateUI();
+                            this.triggerCounters(entry.target);
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                this.slides.forEach(slide => observer.observe(slide));
+            }
+
+            /* --- Keyboard Navigation --- */
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide + 1);
+                    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide - 1);
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide + 1);
+                    } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        this.goToSlide(this.currentSlide - 1);
+                    }
+                });
+            }
+
+            goToSlide(index) {
+                if (index < 0 || index >= this.totalSlides) return;
+                this.slides[index].scrollIntoView({ behavior: 'smooth' });
+            }
+
+            /* --- UI Updates --- */
+            updateUI() {
+                const progress = ((this.currentSlide + 1) / this.totalSlides) * 100;
+                this.progressBar.style.width = progress + '%';
+                this.slideNum.textContent = String(this.currentSlide + 1).padStart(2, '0');
+                this.dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === this.currentSlide);
+                });
+            }
+
+            /* --- Animated Counters --- */
+            setupCounters() {
+                this.counterElements = document.querySelectorAll('[data-count]');
+                this.countersTriggered = new Set();
+            }
+
+            triggerCounters(slide) {
+                const counters = slide.querySelectorAll('[data-count]');
+                counters.forEach(el => {
+                    if (this.countersTriggered.has(el)) return;
+                    this.countersTriggered.add(el);
+
+                    const target = parseFloat(el.dataset.count);
+                    const prefix = el.dataset.prefix || '';
+                    const suffix = el.dataset.suffix || '';
+                    const decimals = parseInt(el.dataset.decimals) || 0;
+                    const duration = 1500;
+                    const start = performance.now();
+
+                    const animate = (now) => {
+                        const elapsed = now - start;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 4);
+                        const current = eased * target;
+
+                        if (decimals > 0) {
+                            el.textContent = prefix + current.toFixed(decimals) + suffix;
+                        } else {
+                            el.textContent = prefix + Math.round(current).toLocaleString() + suffix;
+                        }
+
+                        if (progress < 1) {
+                            requestAnimationFrame(animate);
+                        }
+                    };
+
+                    setTimeout(() => requestAnimationFrame(animate), 400);
+                });
+            }
+
+            /* --- Auto-hide keyboard hint --- */
+            hideHintAfterDelay() {
+                setTimeout(() => {
+                    if (this.keyHint) this.keyHint.classList.add('hidden');
+                }, 5000);
+
+                const hideOnInteraction = () => {
+                    if (this.keyHint) this.keyHint.classList.add('hidden');
+                    window.removeEventListener('scroll', hideOnInteraction);
+                    document.removeEventListener('keydown', hideOnInteraction);
+                };
+                window.addEventListener('scroll', hideOnInteraction, { once: true });
+                document.addEventListener('keydown', hideOnInteraction, { once: true });
+            }
+        }
+
+        /* --- Gold Particle System for Title Slide --- */
+        class GoldParticles {
+            constructor() {
+                this.canvas = document.createElement('canvas');
+                this.canvas.style.cssText = 'position:absolute;inset:0;z-index:1;pointer-events:none;';
+                const titleSlide = document.getElementById('slide-1');
+                if (!titleSlide) return;
+                titleSlide.appendChild(this.canvas);
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.resize();
+                this.createParticles();
+                this.animate();
+                window.addEventListener('resize', () => this.resize());
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            createParticles() {
+                const count = Math.min(40, Math.floor(window.innerWidth / 30));
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        vx: (Math.random() - 0.5) * 0.2,
+                        vy: (Math.random() - 0.5) * 0.2,
+                        radius: Math.random() * 1.5 + 0.3,
+                        opacity: Math.random() * 0.25 + 0.05,
+                    });
+                }
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0) p.x = this.canvas.width;
+                    if (p.x > this.canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = this.canvas.height;
+                    if (p.y > this.canvas.height) p.y = 0;
+
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    this.ctx.fillStyle = `rgba(212, 175, 55, ${p.opacity})`;
+                    this.ctx.fill();
+                });
+
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        /* --- Initialize --- */
+        document.addEventListener('DOMContentLoaded', () => {
+            new TritonDeck();
+            new GoldParticles();
+        });
+    </script>
+</body>
+</html>

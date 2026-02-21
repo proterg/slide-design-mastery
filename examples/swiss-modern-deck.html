@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axiom Capital — Quantitative Excellence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #ffffff;
+  --bg-alt: #f5f5f5;
+  --primary: #0038ff;
+  --text: #111111;
+  --text-secondary: #666666;
+  --accent: #ff3300;
+  --border: #e0e0e0;
+  --dark: #111111;
+  --font-display: 'Roboto Condensed', Arial Narrow, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Progress bar */
+#progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--primary);
+  z-index: 1000;
+  transition: width 300ms ease-out;
+  width: 0%;
+}
+
+/* Nav dots */
+#nav-dots {
+  position: fixed;
+  right: clamp(12px, 2vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nav-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text);
+  background: transparent;
+  cursor: pointer;
+  transition: background 300ms ease-out, border-color 300ms ease-out;
+  padding: 0;
+}
+
+.nav-dot.active {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.nav-dot.on-dark {
+  border-color: #ffffff;
+}
+
+.nav-dot.on-dark.active {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Slide base */
+.slide {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-inner {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(24px, 5vw, 64px);
+  position: relative;
+}
+
+/* Typography */
+.display-massive {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(4rem, 12vw, 10rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.display-large {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(3.5rem, 10vw, 9rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.display-section {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.display-medium {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3.5vw, 2.8rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.body-text {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(0.9rem, 1.5vw, 1.05rem);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.section-number {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(5rem, 14vw, 12rem);
+  line-height: 1;
+  color: var(--border);
+  position: absolute;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Rules */
+.rule {
+  height: 3px;
+  background: var(--primary);
+  border: none;
+}
+
+.rule-thin {
+  height: 1px;
+  background: var(--border);
+  border: none;
+  width: 100%;
+}
+
+.rule-dark {
+  background: rgba(255,255,255,0.2);
+}
+
+/* Cards */
+.card {
+  border: 1px solid var(--text);
+  padding: clamp(20px, 3vw, 36px);
+}
+
+/* Reveal animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 400ms ease-out, transform 400ms ease-out;
+}
+
+.reveal.d1 { transition-delay: 100ms; }
+.reveal.d2 { transition-delay: 200ms; }
+.reveal.d3 { transition-delay: 300ms; }
+.reveal.d4 { transition-delay: 400ms; }
+.reveal.d5 { transition-delay: 500ms; }
+.reveal.d6 { transition-delay: 600ms; }
+
+.slide.visible .reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html { scroll-behavior: auto; }
+  #progress { transition: none; }
+}
+
+/* ================ SLIDE 1: TITLE ================ */
+.slide-title {
+  background: var(--bg);
+}
+
+.slide-title .subtitle {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(0.9rem, 2vw, 1.4rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-top: clamp(16px, 3vh, 32px);
+}
+
+.slide-title .rule {
+  width: clamp(80px, 15vw, 200px);
+  margin-top: clamp(16px, 2.5vh, 28px);
+}
+
+/* ================ SLIDE 2: THESIS ================ */
+.slide-thesis {
+  background: var(--bg-alt);
+}
+
+.slide-thesis .layout {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(24px, 5vw, 64px);
+  align-items: start;
+}
+
+.slide-thesis .section-number {
+  position: relative;
+  top: auto;
+  right: auto;
+  color: var(--border);
+}
+
+.slide-thesis .quote {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 4.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  max-width: 700px;
+}
+
+.slide-thesis .quote em {
+  font-style: normal;
+  color: var(--primary);
+}
+
+.slide-thesis .attribution {
+  margin-top: clamp(16px, 3vh, 32px);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(0.8rem, 1.2vw, 0.95rem);
+  color: var(--text-secondary);
+}
+
+/* ================ SLIDE 3: STRATEGY ================ */
+.slide-strategy {
+  background: var(--bg);
+}
+
+.slide-strategy .columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-top: clamp(24px, 4vh, 48px);
+}
+
+.slide-strategy .col {
+  padding: clamp(20px, 3vw, 36px);
+  border-left: 1px solid var(--text);
+}
+
+.slide-strategy .col:first-child {
+  border-left: none;
+  padding-left: 0;
+}
+
+.slide-strategy .col-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+  text-transform: uppercase;
+  margin-bottom: clamp(8px, 1.5vh, 16px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.blue-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.slide-strategy .col p {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(0.8rem, 1.3vw, 0.95rem);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.slide-strategy .col .metric {
+  margin-top: clamp(12px, 2vh, 24px);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  color: var(--text);
+}
+
+.slide-strategy .col .metric-label {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(0.7rem, 1vw, 0.8rem);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ================ SLIDE 4: PERFORMANCE ================ */
+.slide-performance {
+  background: var(--bg-alt);
+}
+
+.slide-performance .chart-area {
+  margin-top: clamp(16px, 3vh, 36px);
+  position: relative;
+}
+
+.slide-performance svg {
+  width: 100%;
+  height: auto;
+}
+
+.slide-performance .cagr {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height: 1;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.slide-performance .cagr-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.slide-performance .perf-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(24px, 5vw, 64px);
+  align-items: end;
+}
+
+/* ================ SLIDE 5: BY THE NUMBERS ================ */
+.slide-numbers {
+  background: var(--dark);
+  color: #ffffff;
+}
+
+.slide-numbers .label {
+  color: rgba(255,255,255,0.4);
+}
+
+.slide-numbers .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: clamp(24px, 4vh, 48px);
+}
+
+.slide-numbers .metric-cell {
+  padding: clamp(20px, 4vw, 48px);
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  border-right: 1px solid rgba(255,255,255,0.12);
+}
+
+.slide-numbers .metric-cell:nth-child(2),
+.slide-numbers .metric-cell:nth-child(4) {
+  border-right: none;
+}
+
+.slide-numbers .metric-cell:nth-child(3),
+.slide-numbers .metric-cell:nth-child(4) {
+  border-bottom: none;
+}
+
+.slide-numbers .metric-val {
+  font-family: 'Roboto Condensed', monospace;
+  font-weight: 900;
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  line-height: 1;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.slide-numbers .metric-val .unit {
+  font-weight: 300;
+  font-size: 0.5em;
+  color: rgba(255,255,255,0.5);
+}
+
+.slide-numbers .metric-desc {
+  margin-top: clamp(6px, 1vh, 12px);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1.1vw, 0.8rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+}
+
+/* ================ SLIDE 6: TECHNOLOGY ================ */
+.slide-tech {
+  background: var(--bg);
+}
+
+.slide-tech .bars {
+  margin-top: clamp(24px, 4vh, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vh, 20px);
+}
+
+.slide-tech .bar {
+  display: grid;
+  grid-template-columns: clamp(120px, 20vw, 200px) 1fr;
+  align-items: center;
+  gap: clamp(16px, 3vw, 32px);
+}
+
+.slide-tech .bar-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--text);
+}
+
+.slide-tech .bar-track {
+  height: clamp(40px, 7vh, 64px);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.slide-tech .bar-fill {
+  height: 100%;
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  padding-left: clamp(12px, 2vw, 20px);
+  transition: width 800ms ease-out;
+  width: 0%;
+}
+
+.slide.visible .bar-fill-1 { width: 95%; }
+.slide.visible .bar-fill-2 { width: 82%; }
+.slide.visible .bar-fill-3 { width: 70%; }
+
+.slide-tech .bar-fill span {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(0.7rem, 1.1vw, 0.8rem);
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.slide-tech .tech-tags {
+  margin-top: clamp(16px, 3vh, 32px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.slide-tech .tag {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(0.65rem, 1vw, 0.75rem);
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ================ SLIDE 7: TEAM ================ */
+.slide-team {
+  background: var(--bg-alt);
+}
+
+.slide-team .team-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-top: clamp(24px, 4vh, 48px);
+}
+
+.slide-team .member {
+  padding: clamp(16px, 3vw, 36px);
+  border-top: 1px solid var(--border);
+}
+
+.slide-team .member-name {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.slide-team .member-title {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(0.8rem, 1.3vw, 0.95rem);
+  color: var(--text);
+  margin-top: 4px;
+}
+
+.slide-team .member-prior {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(0.7rem, 1.1vw, 0.82rem);
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* ================ SLIDE 8: RISK ================ */
+.slide-risk {
+  background: var(--bg);
+}
+
+.slide-risk table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: clamp(20px, 3vh, 40px);
+}
+
+.slide-risk th {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1.1vw, 0.78rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  text-align: left;
+  padding: clamp(8px, 1.5vh, 14px) 0;
+  border-bottom: 2px solid var(--text);
+}
+
+.slide-risk th:last-child {
+  text-align: right;
+}
+
+.slide-risk td {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(0.85rem, 1.4vw, 1rem);
+  padding: clamp(10px, 1.8vh, 18px) 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.slide-risk td:last-child {
+  text-align: right;
+  font-family: 'Roboto Condensed', monospace;
+  font-weight: 700;
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+}
+
+.slide-risk .bench td {
+  color: var(--text-secondary);
+}
+
+/* ================ SLIDE 9: INVESTORS ================ */
+.slide-investors {
+  background: var(--bg-alt);
+}
+
+.slide-investors .mono-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 3vw, 32px);
+  margin-top: clamp(24px, 4vh, 48px);
+  max-width: 700px;
+}
+
+.slide-investors .monogram {
+  aspect-ratio: 1;
+  border: 1px solid var(--text);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  letter-spacing: 0.05em;
+  color: var(--text);
+  max-width: 120px;
+}
+
+.slide-investors .trust-text {
+  margin-top: clamp(24px, 4vh, 48px);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+/* ================ SLIDE 10: CLOSING ================ */
+.slide-closing {
+  background: var(--dark);
+  color: #ffffff;
+}
+
+.slide-closing .display-massive {
+  color: #ffffff;
+}
+
+.slide-closing .period {
+  color: var(--primary);
+}
+
+.slide-closing .rule {
+  width: clamp(60px, 12vw, 160px);
+  margin-top: clamp(12px, 2vh, 24px);
+}
+
+.slide-closing .contact {
+  margin-top: clamp(16px, 3vh, 32px);
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.02em;
+}
+
+.slide-closing .cta {
+  margin-top: clamp(24px, 4vh, 48px);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  border: 1px solid rgba(255,255,255,0.2);
+  display: inline-block;
+  padding: clamp(10px, 1.5vh, 16px) clamp(20px, 3vw, 36px);
+}
+
+/* ================ RESPONSIVE ================ */
+@media (max-width: 900px) {
+  .slide-strategy .columns {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .slide-strategy .col {
+    border-left: none;
+    border-bottom: 1px solid var(--border);
+    padding-left: 0;
+    padding-top: clamp(12px, 2vh, 20px);
+    padding-bottom: clamp(12px, 2vh, 20px);
+  }
+  .slide-strategy .col:last-child { border-bottom: none; }
+
+  .slide-thesis .layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .slide-thesis .section-number {
+    font-size: clamp(3rem, 8vw, 5rem);
+  }
+
+  .slide-performance .perf-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .slide-team .team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .slide-investors .mono-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .slide-investors .monogram { max-width: 90px; }
+}
+
+@media (max-width: 600px) {
+  .slide-numbers .grid {
+    grid-template-columns: 1fr;
+  }
+  .slide-numbers .metric-cell {
+    border-right: none;
+    padding: clamp(14px, 3vw, 24px);
+  }
+  .slide-numbers .metric-cell:nth-child(3) { border-bottom: 1px solid rgba(255,255,255,0.12); }
+
+  .slide-tech .bar {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .slide-tech .bar-label { text-align: left; }
+
+  .slide-risk th, .slide-risk td { font-size: clamp(0.65rem, 2.5vw, 0.85rem); }
+
+  #nav-dots { display: none; }
+}
+
+@media (max-height: 700px) {
+  .display-massive { font-size: clamp(2.5rem, 8vw, 5rem); }
+  .display-large { font-size: clamp(2rem, 7vw, 4rem); }
+  .display-section { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+  .section-number { font-size: clamp(3rem, 10vw, 6rem); }
+  .slide-numbers .metric-val { font-size: clamp(2rem, 5vw, 3.5rem); }
+  .slide-performance .cagr { font-size: clamp(2rem, 5vw, 4rem); }
+}
+
+@media (max-height: 600px) {
+  .slide-strategy .col .metric { font-size: clamp(1.2rem, 3vw, 1.8rem); }
+  .slide-tech .bar-track { height: clamp(28px, 5vh, 40px); }
+}
+
+@media (max-height: 500px) {
+  .display-massive { font-size: clamp(2rem, 6vw, 3.5rem); }
+  .slide-numbers .grid { margin-top: 8px; }
+  .slide-numbers .metric-cell { padding: 8px; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<nav id="nav-dots"></nav>
+
+<!-- SLIDE 1: TITLE -->
+<section class="slide slide-title" data-slide="0">
+  <div class="slide-inner">
+    <div class="label reveal">Est. 2014 &mdash; New York / London / Singapore</div>
+    <h1 class="display-massive reveal d1" style="margin-top: clamp(8px, 1.5vh, 16px);">AXIOM<br>CAPITAL</h1>
+    <hr class="rule reveal d2">
+    <p class="subtitle reveal d3" style="margin-top: clamp(12px, 2vh, 24px);">Quantitative Excellence Since 2014</p>
+  </div>
+</section>
+
+<!-- SLIDE 2: THESIS -->
+<section class="slide slide-thesis" data-slide="1">
+  <div class="slide-inner">
+    <div class="layout">
+      <div class="section-number reveal">01</div>
+      <div>
+        <div class="label reveal">Investment Thesis</div>
+        <p class="quote reveal d1" style="margin-top: clamp(12px, 2vh, 20px);">&ldquo;Markets are information systems. We read them <em>better</em>.&rdquo;</p>
+        <hr class="rule-thin reveal d2" style="margin-top: clamp(16px, 3vh, 32px); max-width: 400px;">
+        <p class="attribution reveal d3">Our models process 4.7 petabytes of market data daily, extracting alpha from signals invisible to human traders.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3: STRATEGY -->
+<section class="slide slide-strategy" data-slide="2">
+  <div class="slide-inner">
+    <div class="label reveal">Core Strategies</div>
+    <h2 class="display-section reveal d1" style="margin-top: 8px;">Three Pillars<br>of Alpha</h2>
+    <div class="columns">
+      <div class="col reveal d2">
+        <div class="col-title"><span class="blue-dot"></span> Systematic Alpha</div>
+        <p>Multi-factor momentum and mean-reversion signals across global equity, fixed income, and commodity markets.</p>
+        <div class="metric">+24.3%</div>
+        <div class="metric-label">2024 Net Return</div>
+      </div>
+      <div class="col reveal d3">
+        <div class="col-title"><span class="blue-dot"></span> Market Neutral</div>
+        <p>Delta-hedged statistical arbitrage with zero net market exposure. Consistently profitable across regimes.</p>
+        <div class="metric">+15.8%</div>
+        <div class="metric-label">2024 Net Return</div>
+      </div>
+      <div class="col reveal d4">
+        <div class="col-title"><span class="blue-dot"></span> Vol Arbitrage</div>
+        <p>Exploiting mispricings in implied versus realized volatility surfaces across indices and single names.</p>
+        <div class="metric">+12.1%</div>
+        <div class="metric-label">2024 Net Return</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4: PERFORMANCE -->
+<section class="slide slide-performance" data-slide="3">
+  <div class="slide-inner">
+    <div class="label reveal">Track Record</div>
+    <h2 class="display-section reveal d1" style="margin-top: 8px;">Performance</h2>
+    <div class="perf-grid" style="margin-top: clamp(16px, 3vh, 32px);">
+      <div class="reveal d2">
+        <div class="cagr">18.7%</div>
+        <div class="cagr-label">NET CAGR SINCE INCEPTION</div>
+      </div>
+      <div class="chart-area reveal d3">
+        <svg viewBox="0 0 600 200" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+          <!-- Grid lines -->
+          <line x1="0" y1="40" x2="600" y2="40" stroke="#e0e0e0" stroke-width="0.5"/>
+          <line x1="0" y1="80" x2="600" y2="80" stroke="#e0e0e0" stroke-width="0.5"/>
+          <line x1="0" y1="120" x2="600" y2="120" stroke="#e0e0e0" stroke-width="0.5"/>
+          <line x1="0" y1="160" x2="600" y2="160" stroke="#e0e0e0" stroke-width="0.5"/>
+          <!-- Axis labels -->
+          <text x="0" y="196" font-family="Inter, sans-serif" font-size="10" fill="#666">2014</text>
+          <text x="106" y="196" font-family="Inter, sans-serif" font-size="10" fill="#666">2016</text>
+          <text x="213" y="196" font-family="Inter, sans-serif" font-size="10" fill="#666">2018</text>
+          <text x="319" y="196" font-family="Inter, sans-serif" font-size="10" fill="#666">2020</text>
+          <text x="426" y="196" font-family="Inter, sans-serif" font-size="10" fill="#666">2022</text>
+          <text x="545" y="196" font-family="Inter, sans-serif" font-size="10" fill="#666">2025</text>
+          <!-- Y axis -->
+          <text x="600" y="44" font-family="Inter, sans-serif" font-size="9" fill="#666" text-anchor="end">500%</text>
+          <text x="600" y="84" font-family="Inter, sans-serif" font-size="9" fill="#666" text-anchor="end">375%</text>
+          <text x="600" y="124" font-family="Inter, sans-serif" font-size="9" fill="#666" text-anchor="end">250%</text>
+          <text x="600" y="164" font-family="Inter, sans-serif" font-size="9" fill="#666" text-anchor="end">125%</text>
+          <!-- Area fill -->
+          <path d="M0,170 L55,165 L110,155 L165,142 L220,135 L275,120 L310,128 L330,118 L385,95 L440,88 L495,65 L550,42 L550,180 L0,180Z" fill="#0038ff" opacity="0.06"/>
+          <!-- Line -->
+          <polyline points="0,170 55,165 110,155 165,142 220,135 275,120 310,128 330,118 385,95 440,88 495,65 550,42" stroke="#0038ff" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+          <!-- Benchmark -->
+          <polyline points="0,170 55,168 110,164 165,160 220,155 275,148 310,153 330,150 385,145 440,143 495,138 550,132" stroke="#e0e0e0" stroke-width="1.5" fill="none" stroke-dasharray="4,4"/>
+          <!-- End dot -->
+          <circle cx="550" cy="42" r="4" fill="#0038ff"/>
+          <!-- Legend -->
+          <line x1="350" y1="12" x2="370" y2="12" stroke="#0038ff" stroke-width="2"/>
+          <text x="374" y="16" font-family="Inter, sans-serif" font-size="9" fill="#666">Axiom Flagship</text>
+          <line x1="470" y1="12" x2="490" y2="12" stroke="#e0e0e0" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <text x="494" y="16" font-family="Inter, sans-serif" font-size="9" fill="#666">S&amp;P 500</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: BY THE NUMBERS -->
+<section class="slide slide-numbers" data-slide="4" data-dark="true">
+  <div class="slide-inner">
+    <div class="label reveal">By The Numbers</div>
+    <h2 class="display-section reveal d1" style="margin-top: 8px; color: #ffffff;">Scale &amp; Precision</h2>
+    <div class="grid">
+      <div class="metric-cell reveal d2">
+        <div class="metric-val">$4.2<span class="unit">B</span></div>
+        <div class="metric-desc">Assets Under Management</div>
+      </div>
+      <div class="metric-cell reveal d3">
+        <div class="metric-val">127</div>
+        <div class="metric-desc">Live Strategies</div>
+      </div>
+      <div class="metric-cell reveal d4">
+        <div class="metric-val">99.97<span class="unit">%</span></div>
+        <div class="metric-desc">System Uptime</div>
+      </div>
+      <div class="metric-cell reveal d5">
+        <div class="metric-val">12<span class="unit">&mu;s</span></div>
+        <div class="metric-desc">Median Execution Latency</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6: TECHNOLOGY -->
+<section class="slide slide-tech" data-slide="5">
+  <div class="slide-inner">
+    <div class="label reveal">Technology</div>
+    <h2 class="display-section reveal d1" style="margin-top: 8px;">Infrastructure at<br>the Speed of Light</h2>
+    <div class="bars">
+      <div class="bar reveal d2">
+        <div class="bar-label">Data Ingestion</div>
+        <div class="bar-track">
+          <div class="bar-fill bar-fill-1"><span>47 feeds &middot; 4.7 PB/day &middot; Sub-ms normalization</span></div>
+        </div>
+      </div>
+      <div class="bar reveal d3">
+        <div class="bar-label">Signal Processing</div>
+        <div class="bar-track">
+          <div class="bar-fill bar-fill-2"><span>GPU clusters &middot; 127 models &middot; Real-time feature store</span></div>
+        </div>
+      </div>
+      <div class="bar reveal d4">
+        <div class="bar-label">Execution</div>
+        <div class="bar-track">
+          <div class="bar-fill bar-fill-3"><span>Co-located &middot; Smart order routing &middot; 12&mu;s latency</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tech-tags reveal d5">
+      <span class="tag">C++</span>
+      <span class="tag">FPGA</span>
+      <span class="tag">Python</span>
+      <span class="tag">Kafka</span>
+      <span class="tag">Kubernetes</span>
+      <span class="tag">Arrow</span>
+      <span class="tag">CUDA</span>
+      <span class="tag">Rust</span>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: TEAM -->
+<section class="slide slide-team" data-slide="6">
+  <div class="slide-inner">
+    <div style="position: relative;">
+      <div class="section-number reveal" style="top: -40px; right: 0;">07</div>
+      <div class="label reveal">Leadership</div>
+      <h2 class="display-section reveal d1" style="margin-top: 8px;">Our Team</h2>
+    </div>
+    <div class="team-grid">
+      <div class="member reveal d2">
+        <div class="member-name">Elena Voss</div>
+        <div class="member-title">Chief Executive Officer</div>
+        <div class="member-prior">Previously: Citadel, Goldman Sachs</div>
+      </div>
+      <div class="member reveal d3">
+        <div class="member-name">David Chen</div>
+        <div class="member-title">Chief Investment Officer</div>
+        <div class="member-prior">Previously: Two Sigma, DE Shaw</div>
+      </div>
+      <div class="member reveal d4">
+        <div class="member-name">Sarah Lindqvist</div>
+        <div class="member-title">Head of Technology</div>
+        <div class="member-prior">Previously: Jane Street, Google DeepMind</div>
+      </div>
+      <div class="member reveal d5">
+        <div class="member-name">Marcus Webb</div>
+        <div class="member-title">Head of Risk</div>
+        <div class="member-prior">Previously: Bridgewater, Morgan Stanley</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8: RISK -->
+<section class="slide slide-risk" data-slide="7">
+  <div class="slide-inner">
+    <div class="label reveal">Risk Profile</div>
+    <h2 class="display-section reveal d1" style="margin-top: 8px;">Risk Metrics</h2>
+    <table>
+      <thead>
+        <tr class="reveal d2">
+          <th>Metric</th>
+          <th style="text-align: right;">Axiom Flagship</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="reveal d2">
+          <td>Sharpe Ratio</td>
+          <td>2.41</td>
+        </tr>
+        <tr class="reveal d3">
+          <td>Sortino Ratio</td>
+          <td>3.87</td>
+        </tr>
+        <tr class="reveal d3">
+          <td>Max Drawdown</td>
+          <td>&minus;6.2%</td>
+        </tr>
+        <tr class="reveal d4">
+          <td>Market Beta</td>
+          <td>0.04</td>
+        </tr>
+        <tr class="reveal d4">
+          <td>Annualized Volatility</td>
+          <td>7.8%</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="body-text reveal d5" style="margin-top: clamp(16px, 2.5vh, 28px); max-width: 600px;">All figures net of fees. Flagship fund inception January 2014. Past performance is not indicative of future results.</p>
+  </div>
+</section>
+
+<!-- SLIDE 9: INVESTORS -->
+<section class="slide slide-investors" data-slide="8">
+  <div class="slide-inner">
+    <div class="label reveal">Institutional Partners</div>
+    <h2 class="display-section reveal d1" style="margin-top: 8px;">Our Investors</h2>
+    <div class="mono-grid">
+      <div class="monogram reveal d2">SWF</div>
+      <div class="monogram reveal d2">CPP</div>
+      <div class="monogram reveal d3">GIC</div>
+      <div class="monogram reveal d3">OTPP</div>
+      <div class="monogram reveal d4">HMC</div>
+      <div class="monogram reveal d4">ADIA</div>
+    </div>
+    <p class="trust-text reveal d5">Trusted by the world's leading institutions.</p>
+  </div>
+</section>
+
+<!-- SLIDE 10: CLOSING -->
+<section class="slide slide-closing" data-slide="9" data-dark="true">
+  <div class="slide-inner">
+    <h2 class="display-massive reveal">AXIOM<br>CAPITAL<span class="period">.</span></h2>
+    <hr class="rule reveal d1">
+    <p class="contact reveal d2">invest@axiomcapital.com</p>
+    <div class="cta reveal d3">Request Allocation</div>
+  </div>
+</section>
+
+<script>
+(function() {
+  'use strict';
+
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  const progress = document.getElementById('progress');
+  const navContainer = document.getElementById('nav-dots');
+
+  // Build nav dots
+  slides.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot';
+    dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+    dot.addEventListener('click', () => {
+      slides[i].scrollIntoView({ behavior: 'smooth' });
+    });
+    navContainer.appendChild(dot);
+  });
+
+  const dots = navContainer.querySelectorAll('.nav-dot');
+
+  // Intersection Observer for visibility
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        const idx = parseInt(entry.target.dataset.slide);
+        // Update progress
+        progress.style.width = ((idx + 1) / totalSlides * 100) + '%';
+        // Update dots
+        dots.forEach((d, di) => {
+          d.classList.toggle('active', di === idx);
+          // Check if adjacent slides are dark for dot styling
+          const slideEl = slides[di];
+          const isDark = slideEl.dataset.dark === 'true';
+          d.classList.toggle('on-dark', isDark && di === idx);
+        });
+        // Update dot color based on current visible slide darkness
+        const currentIsDark = entry.target.dataset.dark === 'true';
+        dots.forEach(d => {
+          if (!d.classList.contains('active')) {
+            d.style.borderColor = currentIsDark ? 'rgba(255,255,255,0.4)' : '';
+          } else {
+            d.style.borderColor = '';
+          }
+        });
+      }
+    });
+  }, { threshold: 0.55 });
+
+  slides.forEach(s => observer.observe(s));
+
+  // Keyboard navigation
+  let currentSlide = 0;
+
+  function goTo(idx) {
+    idx = Math.max(0, Math.min(totalSlides - 1, idx));
+    currentSlide = idx;
+    slides[idx].scrollIntoView({ behavior: 'smooth' });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    // Detect current slide from scroll position
+    const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+    const vh = window.innerHeight;
+    currentSlide = Math.round(scrollTop / vh);
+
+    switch(e.key) {
+      case 'ArrowDown':
+      case 'ArrowRight':
+      case ' ':
+      case 'PageDown':
+        e.preventDefault();
+        goTo(currentSlide + 1);
+        break;
+      case 'ArrowUp':
+      case 'ArrowLeft':
+      case 'PageUp':
+        e.preventDefault();
+        goTo(currentSlide - 1);
+        break;
+      case 'Home':
+        e.preventDefault();
+        goTo(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        goTo(totalSlides - 1);
+        break;
+    }
+  });
+
+  // Mark first slide as visible on load
+  slides[0].classList.add('visible');
+  dots[0].classList.add('active');
+})();
+</script>
+</body>
+</html>

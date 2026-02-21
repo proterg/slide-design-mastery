@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeForge — AI-Powered Developer Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700;900&family=IBM+Plex+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0f0a;
+  --primary: #00ff41;
+  --secondary: #00cc33;
+  --dim: #0a3d0a;
+  --text: #c0ffc0;
+  --amber: #ffb800;
+  --error: #ff3333;
+  --font-display: 'Roboto Condensed', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scan lines overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 255, 65, 0.015) 2px,
+    rgba(0, 255, 65, 0.015) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── Progress Bar ── */
+#progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--primary);
+  box-shadow: 0 0 10px var(--primary), 0 0 20px var(--secondary);
+  z-index: 1000;
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+/* ── Nav Dots ── */
+#nav-dots {
+  position: fixed;
+  right: clamp(12px, 2vw, 24px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 1000;
+}
+.nav-dot {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--secondary);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+.nav-dot:hover { background: var(--secondary); }
+.nav-dot.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 0 8px var(--primary);
+}
+
+/* ── Slides ── */
+.slide {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-inner {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 60px) clamp(20px, 5vw, 80px);
+  position: relative;
+  z-index: 2;
+}
+
+/* ── Reveal Animations ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.slide.visible .reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+.slide.visible .reveal.d1 { transition-delay: 0.1s; }
+.slide.visible .reveal.d2 { transition-delay: 0.2s; }
+.slide.visible .reveal.d3 { transition-delay: 0.3s; }
+.slide.visible .reveal.d4 { transition-delay: 0.4s; }
+.slide.visible .reveal.d5 { transition-delay: 0.5s; }
+.slide.visible .reveal.d6 { transition-delay: 0.6s; }
+.slide.visible .reveal.d7 { transition-delay: 0.7s; }
+.slide.visible .reveal.d8 { transition-delay: 0.8s; }
+
+/* ── Typography ── */
+.title-massive {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(4rem, 12vw, 10rem);
+  line-height: 0.95;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 40px rgba(0, 255, 65, 0.4), 0 0 80px rgba(0, 255, 65, 0.15);
+}
+
+.heading-lg {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 6vw, 5rem);
+  line-height: 1.05;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+}
+
+.heading-md {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  line-height: 1.1;
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.text-amber { color: var(--amber); }
+.text-dim { color: rgba(192, 255, 192, 0.5); }
+.text-primary { color: var(--primary); }
+.text-error { color: var(--error); }
+
+/* ── Blinking Cursor ── */
+.cursor::after {
+  content: '█';
+  animation: blink 1s step-end infinite;
+  color: var(--primary);
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ── Terminal Window Card ── */
+.terminal-card {
+  background: rgba(10, 61, 10, 0.3);
+  border: 1px solid rgba(0, 204, 51, 0.3);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.terminal-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(0, 204, 51, 0.08);
+  border-bottom: 1px solid rgba(0, 204, 51, 0.15);
+}
+.terminal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.terminal-dot.red { background: var(--error); }
+.terminal-dot.amber { background: var(--amber); }
+.terminal-dot.green { background: var(--primary); }
+.terminal-titlebar-text {
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 1.2vw, 0.75rem);
+  color: rgba(192, 255, 192, 0.5);
+  margin-left: 8px;
+}
+.terminal-body {
+  padding: clamp(12px, 2vw, 20px);
+}
+
+/* ── Code Block ── */
+.code-block {
+  font-family: var(--font-mono);
+  font-size: clamp(0.75rem, 1.5vw, 1rem);
+  line-height: 1.7;
+  padding: clamp(12px, 2vw, 24px);
+  background: rgba(10, 15, 10, 0.8);
+  border: 1px solid rgba(0, 204, 51, 0.2);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+.code-block .prompt { color: var(--secondary); }
+.code-block .cmd { color: var(--primary); }
+.code-block .flag { color: var(--amber); }
+.code-block .output { color: rgba(192, 255, 192, 0.6); }
+.code-block .comment { color: rgba(192, 255, 192, 0.35); }
+.code-block .string { color: var(--amber); }
+.code-block .success { color: var(--primary); }
+
+/* ── Prompt Prefix ── */
+.prompt-line {
+  font-family: var(--font-mono);
+  font-size: clamp(0.9rem, 2vw, 1.4rem);
+  color: var(--text);
+}
+.prompt-line .prompt-symbol {
+  color: var(--secondary);
+  margin-right: 0.5em;
+}
+
+/* ── ASCII Divider ── */
+.ascii-divider {
+  font-family: var(--font-mono);
+  font-size: clamp(0.5rem, 1vw, 0.7rem);
+  color: rgba(0, 204, 51, 0.3);
+  letter-spacing: 0.15em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+/* ── CTA Button ── */
+.cta-btn {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--bg);
+  background: var(--primary);
+  padding: clamp(12px, 2vw, 18px) clamp(28px, 4vw, 48px);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.3), 0 0 40px rgba(0, 255, 65, 0.1);
+  transition: all 0.3s ease;
+}
+.cta-btn:hover {
+  box-shadow: 0 0 30px rgba(0, 255, 65, 0.5), 0 0 60px rgba(0, 255, 65, 0.2);
+  transform: translateY(-2px);
+}
+
+/* ── Grid Layouts ── */
+.grid-2x3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(10px, 1.5vw, 20px);
+}
+.grid-3col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(12px, 2vw, 24px);
+}
+.grid-3x2 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(10px, 1.5vw, 16px);
+}
+
+/* ── Stat Counter ── */
+.stat-block {
+  text-align: center;
+  padding: clamp(12px, 2vw, 24px);
+}
+.stat-value {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(2rem, 5vw, 4rem);
+  color: var(--primary);
+  text-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+}
+.stat-label {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(0.7rem, 1.3vw, 1rem);
+  color: rgba(192, 255, 192, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+.progress-bar-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(0, 204, 51, 0.15);
+  border-radius: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 1.5s ease;
+  box-shadow: 0 0 8px var(--primary);
+}
+
+/* ── Pricing Card ── */
+.pricing-card {
+  display: flex;
+  flex-direction: column;
+}
+.pricing-card .terminal-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.pricing-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  color: var(--primary);
+  text-transform: uppercase;
+}
+.pricing-price {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  color: var(--amber);
+  margin: 8px 0 16px;
+}
+.pricing-features {
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: clamp(0.65rem, 1.2vw, 0.85rem);
+  line-height: 2;
+  flex: 1;
+}
+.pricing-features li::before {
+  content: '> ';
+  color: var(--secondary);
+}
+.pricing-card.featured {
+  border-color: var(--primary);
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.15);
+}
+
+/* ── Testimonial ── */
+.testimonial-block {
+  background: rgba(10, 61, 10, 0.2);
+  border-left: 3px solid var(--secondary);
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: 0 8px 8px 0;
+}
+.testimonial-text {
+  font-family: var(--font-mono);
+  font-size: clamp(0.8rem, 1.5vw, 1.05rem);
+  line-height: 1.7;
+  color: rgba(192, 255, 192, 0.7);
+}
+.testimonial-author {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+  color: var(--primary);
+  margin-top: 12px;
+}
+.testimonial-role {
+  font-family: var(--font-mono);
+  font-size: clamp(0.65rem, 1.1vw, 0.8rem);
+  color: rgba(192, 255, 192, 0.4);
+}
+
+/* ── Integration Card ── */
+.integration-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 2vw, 24px);
+  background: rgba(10, 61, 10, 0.25);
+  border: 1px solid rgba(0, 204, 51, 0.2);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+.integration-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 0 15px rgba(0, 255, 65, 0.1);
+}
+.integration-monogram {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+.integration-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(0.6rem, 1.1vw, 0.8rem);
+  color: rgba(192, 255, 192, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ── Pipeline Step ── */
+.pipeline-step {
+  position: relative;
+}
+.pipeline-number {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+  color: var(--amber);
+  margin-bottom: 8px;
+}
+.pipeline-arrow {
+  font-family: var(--font-mono);
+  color: var(--secondary);
+  font-size: clamp(1.2rem, 2vw, 1.8rem);
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Matrix Canvas ── */
+#matrix-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.15;
+}
+
+/* ── SVG Icons ── */
+.icon-sm {
+  width: clamp(24px, 3vw, 36px);
+  height: clamp(24px, 3vw, 36px);
+  margin-bottom: 8px;
+}
+.icon-sm path, .icon-sm line, .icon-sm rect, .icon-sm circle, .icon-sm polyline {
+  stroke: var(--primary);
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── Feature Title ── */
+.feature-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.8rem, 1.4vw, 1.1rem);
+  color: var(--primary);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.feature-desc {
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 1vw, 0.75rem);
+  color: rgba(192, 255, 192, 0.5);
+  line-height: 1.5;
+}
+
+/* ── Slide 1 specific ── */
+.slide-title { overflow: hidden; }
+.slide-title .slide-inner { z-index: 3; }
+
+/* ── ASCII Logo ── */
+.ascii-logo {
+  font-family: var(--font-mono);
+  font-size: clamp(0.35rem, 0.8vw, 0.55rem);
+  line-height: 1.2;
+  color: var(--primary);
+  white-space: pre;
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .grid-2x3 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3col { grid-template-columns: 1fr; }
+  .grid-3x2 { grid-template-columns: repeat(2, 1fr); }
+  .pipeline-grid { grid-template-columns: 1fr !important; }
+  .pipeline-arrow { transform: rotate(90deg); }
+  #nav-dots { right: 8px; gap: 8px; }
+  .nav-dot { width: 8px; height: 8px; }
+}
+@media (max-width: 600px) {
+  .grid-2x3 { grid-template-columns: 1fr; }
+  .grid-3x2 { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+@media (max-height: 700px) {
+  .slide-inner { padding-top: clamp(10px, 2vh, 30px); padding-bottom: clamp(10px, 2vh, 30px); }
+  .title-massive { font-size: clamp(3rem, 10vw, 7rem); }
+  .heading-lg { font-size: clamp(1.8rem, 5vw, 3.5rem); }
+}
+@media (max-height: 600px) {
+  .title-massive { font-size: clamp(2.5rem, 9vw, 6rem); }
+  .heading-lg { font-size: clamp(1.5rem, 4vw, 3rem); }
+  .grid-2x3 { gap: 6px; }
+  .terminal-body { padding: 8px; }
+}
+@media (max-height: 500px) {
+  .title-massive { font-size: clamp(2rem, 8vw, 5rem); }
+  .heading-lg { font-size: clamp(1.3rem, 3.5vw, 2.5rem); }
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transition: none; opacity: 1; transform: none; }
+  .slide.visible .reveal { transition: none; }
+  .cursor::after { animation: none; }
+  #matrix-canvas { display: none; }
+  .progress-bar-fill { transition: none; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav id="nav-dots" aria-label="Slide navigation">
+  <button class="nav-dot active" data-slide="0" aria-label="Slide 1"></button>
+  <button class="nav-dot" data-slide="1" aria-label="Slide 2"></button>
+  <button class="nav-dot" data-slide="2" aria-label="Slide 3"></button>
+  <button class="nav-dot" data-slide="3" aria-label="Slide 4"></button>
+  <button class="nav-dot" data-slide="4" aria-label="Slide 5"></button>
+  <button class="nav-dot" data-slide="5" aria-label="Slide 6"></button>
+  <button class="nav-dot" data-slide="6" aria-label="Slide 7"></button>
+  <button class="nav-dot" data-slide="7" aria-label="Slide 8"></button>
+  <button class="nav-dot" data-slide="8" aria-label="Slide 9"></button>
+  <button class="nav-dot" data-slide="9" aria-label="Slide 10"></button>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SLIDE 1 — TITLE -->
+<!-- ════════════════════════════════════════════════════════ -->
+<section class="slide slide-title" id="slide-0">
+  <canvas id="matrix-canvas"></canvas>
+  <div class="slide-inner" style="text-align:center;">
+    <p class="reveal mono" style="font-size:clamp(0.7rem,1.4vw,1rem); color:rgba(192,255,192,0.4); margin-bottom:clamp(12px,2vh,24px); letter-spacing:0.15em;">AI-POWERED DEVELOPER TOOLS</p>
+    <h1 class="title-massive reveal d1 cursor">CODEFORGE</h1>
+    <div class="reveal d2" style="margin-top:clamp(16px,3vh,32px);">
+      <p class="prompt-line" style="font-size:clamp(1rem,2.5vw,1.8rem);">
+        <span class="prompt-symbol">$</span>
+        <span class="text-primary">sudo</span> build <span class="text-amber">--faster</span>
+      </p>
+    </div>
+    <p class="ascii-divider reveal d3" style="margin-top:clamp(20px,4vh,40px);">═══════════════════════════════════════════════════════</p>
+    <p class="reveal d4 mono" style="font-size:clamp(0.65rem,1.1vw,0.85rem); color:rgba(192,255,192,0.3); margin-top:clamp(8px,1.5vh,16px);">[ SCROLL TO CONTINUE ] [ ARROWS / SPACE / PAGE DOWN ]</p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SLIDE 2 — PROBLEM -->
+<!-- ════════════════════════════════════════════════════════ -->
+<section class="slide" id="slide-1">
+  <div class="slide-inner">
+    <p class="reveal mono text-amber" style="font-size:clamp(0.7rem,1.2vw,0.9rem); letter-spacing:0.15em; margin-bottom:clamp(8px,1.5vh,16px);">// THE PROBLEM</p>
+    <h2 class="heading-lg reveal d1">EVERY DEVELOPER LOSES<br><span class="text-amber">4.2 HOURS/DAY</span><br>TO TOOLING FRICTION</h2>
+    <p class="ascii-divider reveal d2" style="margin:clamp(16px,2.5vh,32px) 0;">────────────────────────────────────────────────</p>
+    <div class="code-block reveal d3">
+      <p><span class="comment"># diagnostic output from dev-audit v3.1.0</span></p>
+      <p>&nbsp;</p>
+      <p><span class="prompt">$</span> <span class="cmd">forge audit</span> <span class="flag">--team-size=500</span></p>
+      <p>&nbsp;</p>
+      <p><span class="output">  context_switching   ████████████████░░░░  <span class="text-error">1.8h</span>  (43%)</span></p>
+      <p><span class="output">  debugging_tooling   ██████████░░░░░░░░░░  <span class="text-error">1.1h</span>  (26%)</span></p>
+      <p><span class="output">  ci_cd_waiting       ██████░░░░░░░░░░░░░░  <span class="text-amber">0.7h</span>  (17%)</span></p>
+      <p><span class="output">  env_setup           █████░░░░░░░░░░░░░░░  <span class="text-amber">0.6h</span>  (14%)</span></p>
+      <p>&nbsp;</p>
+      <p><span class="text-error">  TOTAL WASTE: 4.2h/dev/day</span> &mdash; <span class="text-amber">$2.1M/year</span> <span class="output">for 500-person team</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SLIDE 3 — SOLUTION -->
+<!-- ════════════════════════════════════════════════════════ -->
+<section class="slide" id="slide-2">
+  <div class="slide-inner">
+    <p class="reveal mono text-amber" style="font-size:clamp(0.7rem,1.2vw,0.9rem); letter-spacing:0.15em; margin-bottom:clamp(8px,1.5vh,16px);">// THE SOLUTION</p>
+    <h2 class="heading-lg reveal d1">ONE CLI TO<br>RULE THEM ALL</h2>
+    <p class="reveal d2" style="font-family:var(--font-body); font-size:clamp(0.85rem,1.5vw,1.15rem); color:rgba(192,255,192,0.6); margin:clamp(12px,2vh,24px) 0; max-width:640px; line-height:1.6;">
+      CodeForge replaces your fragmented toolchain with a single AI-native CLI. Write, test, debug, review, and deploy &mdash; without leaving the terminal.
+    </p>
+    <div class="code-block reveal d3" style="margin-top:clamp(12px,2vh,20px);">
+      <p><span class="comment"># install in 30 seconds</span></p>
+      <p><span class="prompt">$</span> <span class="cmd">curl -fsSL</span> <span class="string">https://codeforge.dev/install</span> <span class="cmd">| sh</span></p>
+      <p>&nbsp;</p>
+      <p><span class="comment"># start building</span></p>
+      <p><span class="prompt">$</span> <span class="cmd">forge init</span> <span class="flag">--template=next</span></p>
+      <p><span class="success">  ✓ Project scaffolded in 1.2s</span></p>
+      <p><span class="success">  ✓ AI config detected: GPT-4 + Claude enabled</span></p>
+      <p><span class="success">  ✓ CI/CD pipeline generated</span></p>
+      <p>&nbsp;</p>
+      <p><span class="prompt">$</span> <span class="cmd">forge dev</span></p>
+      <p><span class="output">  ◉ Hot reload active on :3000</span></p>
+      <p><span class="output">  ◉ AI copilot attached — type </span><span class="string">/help</span><span class="output"> in editor</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SLIDE 4 — FEATURES -->
+<!-- ════════════════════════════════════════════════════════ -->
+<section class="slide" id="slide-3">
+  <div class="slide-inner">
+    <p class="reveal mono text-amber" style="font-size:clamp(0.7rem,1.2vw,0.9rem); letter-spacing:0.15em; margin-bottom:clamp(8px,1.5vh,12px);">// FEATURES</p>
+    <h2 class="heading-md reveal d1" style="margin-bottom:clamp(16px,3vh,32px);">EVERYTHING YOU NEED.<br>NOTHING YOU DON'T.</h2>
+    <div class="grid-2x3">
+      <!-- AI Autocomplete -->
+      <div class="terminal-card reveal d2">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">ai-autocomplete</span>
+        </div>
+        <div class="terminal-body">
+          <svg class="icon-sm" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <p class="feature-title">AI Autocomplete</p>
+          <p class="feature-desc">Context-aware suggestions trained on your codebase. 3x faster than Copilot.</p>
+        </div>
+      </div>
+      <!-- Smart Debugging -->
+      <div class="terminal-card reveal d3">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">smart-debug</span>
+        </div>
+        <div class="terminal-body">
+          <svg class="icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <p class="feature-title">Smart Debugging</p>
+          <p class="feature-desc">AI pinpoints root cause from stack traces. Suggests fix with one click.</p>
+        </div>
+      </div>
+      <!-- Deploy Pipeline -->
+      <div class="terminal-card reveal d4">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">deploy-pipe</span>
+        </div>
+        <div class="terminal-body">
+          <svg class="icon-sm" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          <p class="feature-title">Deploy Pipeline</p>
+          <p class="feature-desc">Zero-config CI/CD. Push to main, deployed in 40s. Automatic rollbacks.</p>
+        </div>
+      </div>
+      <!-- Code Review -->
+      <div class="terminal-card reveal d5">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">code-review</span>
+        </div>
+        <div class="terminal-body">
+          <svg class="icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <p class="feature-title">Code Review</p>
+          <p class="feature-desc">AI reviewer catches bugs, style issues, and security holes before humans.</p>
+        </div>
+      </div>
+      <!-- Test Gen -->
+      <div class="terminal-card reveal d6">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">test-gen</span>
+        </div>
+        <div class="terminal-body">
+          <svg class="icon-sm" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <p class="feature-title">Test Generation</p>
+          <p class="feature-desc">Generates unit, integration, and e2e tests. 94% meaningful coverage.</p>
+        </div>
+      </div>
+      <!-- Monitoring -->
+      <div class="terminal-card reveal d7">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">monitoring</span>
+        </div>
+        <div class="terminal-body">
+          <svg class="icon-sm" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <p class="feature-title">Monitoring</p>
+          <p class="feature-desc">Real-time error tracking with AI triage. MTTR reduced by 71%.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SLIDE 5 — HOW IT WORKS -->
+<!-- ════════════════════════════════════════════════════════ -->
+<section class="slide" id="slide-4">
+  <div class="slide-inner">
+    <p class="reveal mono text-amber" style="font-size:clamp(0.7rem,1.2vw,0.9rem); letter-spacing:0.15em; margin-bottom:clamp(8px,1.5vh,16px);">// HOW IT WORKS</p>
+    <h2 class="heading-md reveal d1" style="margin-bottom:clamp(20px,3vh,40px);">THREE COMMANDS.<br>ZERO FRICTION.</h2>
+
+    <div class="pipeline-grid reveal d2" style="display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:clamp(8px,1.5vw,16px); align-items:start;">
+      <!-- Step 1 -->
+      <div class="terminal-card pipeline-step">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">step-1</span>
+        </div>
+        <div class="terminal-body">
+          <p class="pipeline-number">01 &mdash; INIT</p>
+          <div class="code-block" style="padding:clamp(8px,1vw,12px); border:none; background:rgba(0,0,0,0.3);">
+            <p><span class="prompt">$</span> <span class="cmd">forge init</span></p>
+            <p><span class="output" style="font-size:0.8em;">  Scanning workspace...</span></p>
+            <p><span class="output" style="font-size:0.8em;">  Detected: TypeScript, React</span></p>
+            <p><span class="success" style="font-size:0.8em;">  ✓ Config generated</span></p>
+            <p><span class="success" style="font-size:0.8em;">  ✓ AI models loaded</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-arrow reveal d3">→</div>
+
+      <!-- Step 2 -->
+      <div class="terminal-card pipeline-step reveal d4">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">step-2</span>
+        </div>
+        <div class="terminal-body">
+          <p class="pipeline-number">02 &mdash; BUILD</p>
+          <div class="code-block" style="padding:clamp(8px,1vw,12px); border:none; background:rgba(0,0,0,0.3);">
+            <p><span class="prompt">$</span> <span class="cmd">forge build</span></p>
+            <p><span class="output" style="font-size:0.8em;">  Compiling 847 modules...</span></p>
+            <p><span class="output" style="font-size:0.8em;">  AI optimizing bundles...</span></p>
+            <p><span class="success" style="font-size:0.8em;">  ✓ Built in 340ms</span></p>
+            <p><span class="success" style="font-size:0.8em;">  ✓ Bundle: 142KB (-63%)</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-arrow reveal d5">→</div>
+
+      <!-- Step 3 -->
+      <div class="terminal-card pipeline-step reveal d6">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">step-3</span>
+        </div>
+        <div class="terminal-body">
+          <p class="pipeline-number">03 &mdash; DEPLOY</p>
+          <div class="code-block" style="padding:clamp(8px,1vw,12px); border:none; background:rgba(0,0,0,0.3);">
+            <p><span class="prompt">$</span> <span class="cmd">forge deploy</span></p>
+            <p><span class="output" style="font-size:0.8em;">  Pushing to edge (34 PoPs)...</span></p>
+            <p><span class="output" style="font-size:0.8em;">  Running health checks...</span></p>
+            <p><span class="success" style="font-size:0.8em;">  ✓ Live in 12s</span></p>
+            <p><span class="success" style="font-size:0.8em;">  ✓ <span class="string">app.codeforge.dev</span></span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SLIDE 6 — METRICS -->
+<!-- ════════════════════════════════════════════════════════ -->
+<section class="slide" id="slide-5">
+  <div class="slide-inner">
+    <p class="reveal mono text-amber" style="font-size:clamp(0.7rem,1.2vw,0.9rem); letter-spacing:0.15em; margin-bottom:clamp(8px,1.5vh,16px);">// METRICS</p>
+    <h2 class="heading-md reveal d1" style="margin-bottom:clamp(20px,3vh,40px);">NUMBERS DON'T LIE</h2>
+
+    <div class="stat-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(12px,2vw,24px);">
+      <div class="stat-block reveal d2">
+        <div class="stat-value" data-target="847" data-suffix="K">0</div>
+        <div class="stat-label">Developers</div>
+        <div class="progress-bar-track"><div class="progress-bar-fill" data-width="85"></div></div>
+      </div>
+      <div class="stat-block reveal d3">
+        <div class="stat-value" data-target="12" data-suffix="M">0</div>
+        <div class="stat-label">Builds / Day</div>
+        <div class="progress-bar-track"><div class="progress-bar-fill" data-width="72"></div></div>
+      </div>
+      <div class="stat-block reveal d4">
+        <div class="stat-value" data-target="99.97" data-suffix="%" data-decimals="2">0</div>
+        <div class="stat-label">Uptime</div>
+        <div class="progress-bar-track"><div class="progress-bar-fill" data-width="99"></div></div>
+      </div>
+      <div class="stat-block reveal d5">
+        <div class="stat-value" data-target="340" data-suffix="ms">0</div>
+        <div class="stat-label">Avg Build Time</div>
+        <div class="progress-bar-track"><div class="progress-bar-fill" data-width="34"></div></div>
+      </div>
+    </div>
+
+    <div class="code-block reveal d6" style="margin-top:clamp(20px,3vh,40px);">
+      <p><span class="prompt">$</span> <span class="cmd">forge stats</span> <span class="flag">--global</span></p>
+      <p>&nbsp;</p>
+      <p><span class="output">  ┌──────────────────────────────────────────────┐</span></p>
+      <p><span class="output">  │  Deployments today       </span><span class="success">  2,847,331</span><span class="output">        │</span></p>
+      <p><span class="output">  │  Tests generated (AI)    </span><span class="success"> 14,200,000</span><span class="output">        │</span></p>
+      <p><span class="output">  │  Bugs caught pre-merge   </span><span class="text-amber">    891,204</span><span class="output">        │</span></p>
+      <p><span class="output">  │  Dev hours saved          </span><span class="success">  3,400,000</span><span class="output">       │</span></p>
+      <p><span class="output">  └──────────────────────────────────────────────┘</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SLIDE 7 — INTEGRATIONS -->
+<!-- ════════════════════════════════════════════════════════ -->
+<section class="slide" id="slide-6">
+  <div class="slide-inner">
+    <p class="reveal mono text-amber" style="font-size:clamp(0.7rem,1.2vw,0.9rem); letter-spacing:0.15em; margin-bottom:clamp(8px,1.5vh,16px);">// INTEGRATIONS</p>
+    <h2 class="heading-md reveal d1" style="margin-bottom:clamp(8px,1vh,16px);">PLUGS INTO<br>YOUR STACK</h2>
+    <p class="reveal d2" style="font-family:var(--font-body); font-size:clamp(0.8rem,1.3vw,1rem); color:rgba(192,255,192,0.5); margin-bottom:clamp(16px,3vh,32px);">
+      First-class integrations with the tools you already use.
+    </p>
+
+    <div class="grid-3x2">
+      <div class="integration-card reveal d2">
+        <div class="integration-monogram">GH</div>
+        <div class="integration-name">GitHub</div>
+      </div>
+      <div class="integration-card reveal d3">
+        <div class="integration-monogram">GL</div>
+        <div class="integration-name">GitLab</div>
+      </div>
+      <div class="integration-card reveal d3">
+        <div class="integration-monogram">VS</div>
+        <div class="integration-name">VS Code</div>
+      </div>
+      <div class="integration-card reveal d4">
+        <div class="integration-monogram">JB</div>
+        <div class="integration-name">JetBrains</div>
+      </div>
+      <div class="integration-card reveal d4">
+        <div class="integration-monogram" style="color:var(--amber);">AWS</div>
+        <div class="integration-name">Amazon Web Services</div>
+      </div>
+      <div class="integration-card reveal d5">
+        <div class="integration-monogram" style="color:var(--amber);">GCP</div>
+        <div class="integration-name">Google Cloud</div>
+      </div>
+    </div>
+
+    <div class="code-block reveal d6" style="margin-top:clamp(16px,2.5vh,32px);">
+      <p><span class="prompt">$</span> <span class="cmd">forge integrations</span> <span class="flag">--list</span></p>
+      <p><span class="output">  github       </span><span class="success">connected</span><span class="output">    PR sync, actions, issues</span></p>
+      <p><span class="output">  vscode       </span><span class="success">connected</span><span class="output">    Extension v4.2.1</span></p>
+      <p><span class="output">  aws          </span><span class="success">connected</span><span class="output">    Lambda, ECS, S3</span></p>
+      <p><span class="output">  slack        </span><span class="text-amber">pending  </span><span class="output">    Awaiting OAuth</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SLIDE 8 — PRICING -->
+<!-- ════════════════════════════════════════════════════════ -->
+<section class="slide" id="slide-7">
+  <div class="slide-inner">
+    <p class="reveal mono text-amber" style="font-size:clamp(0.7rem,1.2vw,0.9rem); letter-spacing:0.15em; margin-bottom:clamp(8px,1.5vh,16px);">// PRICING</p>
+    <h2 class="heading-md reveal d1" style="margin-bottom:clamp(16px,3vh,32px);">PICK YOUR PLAN</h2>
+
+    <div class="grid-3col">
+      <!-- Free -->
+      <div class="terminal-card pricing-card reveal d2">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">~/plans/free</span>
+        </div>
+        <div class="terminal-body">
+          <p class="pricing-name">Hobby</p>
+          <p class="pricing-price">$0<span style="font-size:0.5em; color:rgba(192,255,192,0.4);">/mo</span></p>
+          <ul class="pricing-features">
+            <li>1 project</li>
+            <li>100 AI completions/day</li>
+            <li>Community support</li>
+            <li>Basic CI/CD</li>
+            <li>Public repos only</li>
+          </ul>
+        </div>
+      </div>
+      <!-- Pro -->
+      <div class="terminal-card pricing-card featured reveal d3">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">~/plans/pro ★</span>
+        </div>
+        <div class="terminal-body">
+          <p class="pricing-name">Pro</p>
+          <p class="pricing-price">$29<span style="font-size:0.5em; color:rgba(192,255,192,0.4);">/mo</span></p>
+          <ul class="pricing-features">
+            <li>Unlimited projects</li>
+            <li>Unlimited AI completions</li>
+            <li>Priority support</li>
+            <li>Advanced CI/CD</li>
+            <li>Private repos</li>
+            <li>Smart debugging</li>
+            <li>Test generation</li>
+          </ul>
+        </div>
+      </div>
+      <!-- Enterprise -->
+      <div class="terminal-card pricing-card reveal d4">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot red"></span><span class="terminal-dot amber"></span><span class="terminal-dot green"></span>
+          <span class="terminal-titlebar-text">~/plans/enterprise</span>
+        </div>
+        <div class="terminal-body">
+          <p class="pricing-name">Enterprise</p>
+          <p class="pricing-price">Custom</p>
+          <ul class="pricing-features">
+            <li>Everything in Pro</li>
+            <li>SSO / SAML</li>
+            <li>Dedicated infrastructure</li>
+            <li>Custom AI models</li>
+            <li>SLA 99.99%</li>
+            <li>On-prem deployment</li>
+            <li>24/7 engineering support</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SLIDE 9 — TESTIMONIALS -->
+<!-- ════════════════════════════════════════════════════════ -->
+<section class="slide" id="slide-8">
+  <div class="slide-inner">
+    <p class="reveal mono text-amber" style="font-size:clamp(0.7rem,1.2vw,0.9rem); letter-spacing:0.15em; margin-bottom:clamp(8px,1.5vh,16px);">// TESTIMONIALS</p>
+    <h2 class="heading-md reveal d1" style="margin-bottom:clamp(20px,3vh,40px);">WHAT DEVS SAY</h2>
+
+    <div style="display:grid; gap:clamp(16px,3vh,32px);">
+      <div class="testimonial-block reveal d2">
+        <p class="testimonial-text">
+          <span class="text-dim">/*</span><br>
+          &nbsp;* CodeForge cut our deploy pipeline from 18 minutes to 40 seconds.<br>
+          &nbsp;* The AI code review catches things our senior engineers miss.<br>
+          &nbsp;* We shipped 3x more features last quarter with the same team.<br>
+          <span class="text-dim">&nbsp;*/</span>
+        </p>
+        <p class="testimonial-author">Sarah Chen</p>
+        <p class="testimonial-role">VP Engineering @ Stripe &mdash; 1,200 engineers</p>
+      </div>
+
+      <div class="testimonial-block reveal d4">
+        <p class="testimonial-text">
+          <span class="text-dim">//</span> I was skeptical about another dev tool. Then I ran <span class="text-primary">forge audit</span><br>
+          <span class="text-dim">//</span> on our monorepo and it found 23 critical security issues in<br>
+          <span class="text-dim">//</span> 4 minutes. Our old SAST tool took 6 hours and found 8.<br>
+          <span class="text-dim">//</span> Switched the entire team to CodeForge the next day.
+        </p>
+        <p class="testimonial-author">Marcus Rivera</p>
+        <p class="testimonial-role">Staff Engineer @ Datadog &mdash; Open source contributor</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════ -->
+<!-- SLIDE 10 — CLOSING -->
+<!-- ════════════════════════════════════════════════════════ -->
+<section class="slide" id="slide-9">
+  <div class="slide-inner" style="text-align:center;">
+    <div class="reveal ascii-logo" style="margin-bottom:clamp(16px,3vh,32px);">
+   ██████╗ ██████╗ ██████╗ ███████╗
+  ██╔════╝██╔═══██╗██╔══██╗██╔════╝
+  ██║     ██║   ██║██║  ██║█████╗
+  ██║     ██║   ██║██║  ██║██╔══╝
+  ╚██████╗╚██████╔╝██████╔╝███████╗
+   ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝
+  ███████╗ ██████╗ ██████╗  ██████╗ ███████╗
+  ██╔════╝██╔═══██╗██╔══██╗██╔════╝ ██╔════╝
+  █████╗  ██║   ██║██████╔╝██║  ███╗█████╗
+  ██╔══╝  ██║   ██║██╔══██╗██║   ██║██╔══╝
+  ██║     ╚██████╔╝██║  ██║╚██████╔╝███████╗
+  ╚═╝      ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚══════╝</div>
+
+    <div class="reveal d2" style="margin-bottom:clamp(20px,4vh,40px);">
+      <p class="prompt-line" style="font-size:clamp(1.2rem,3vw,2.2rem);">
+        <span class="prompt-symbol">$</span>
+        <span class="text-primary">forge start</span><span class="cursor"></span>
+      </p>
+    </div>
+
+    <p class="ascii-divider reveal d3" style="margin-bottom:clamp(20px,3vh,36px);">═══════════════════════════════════════════════════════</p>
+
+    <div class="reveal d4">
+      <a href="#" class="cta-btn">GET STARTED FREE</a>
+    </div>
+
+    <p class="reveal d5 mono" style="font-size:clamp(0.65rem,1.1vw,0.8rem); color:rgba(192,255,192,0.3); margin-top:clamp(16px,3vh,32px);">
+      codeforge.dev &nbsp;|&nbsp; github.com/codeforge &nbsp;|&nbsp; @codeforgedev
+    </p>
+  </div>
+</section>
+
+<script>
+(function() {
+  'use strict';
+
+  // ── Matrix Rain Canvas ──
+  const canvas = document.getElementById('matrix-canvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*<>{}[]|/\\';
+    const fontSize = 14;
+    let columns = Math.floor(canvas.width / fontSize);
+    let drops = new Array(columns).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(10, 15, 10, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ff41';
+      ctx.font = fontSize + 'px IBM Plex Mono, monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.globalAlpha = Math.random() * 0.5 + 0.1;
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    if (!prefersReduced) {
+      setInterval(drawMatrix, 50);
+    }
+
+    window.addEventListener('resize', function() {
+      columns = Math.floor(canvas.width / fontSize);
+      drops = new Array(columns).fill(1);
+    });
+  }
+
+  // ── Slides & Navigation ──
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.nav-dot');
+  const progressBar = document.getElementById('progress-bar');
+  let currentSlide = 0;
+
+  function updateProgress() {
+    const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+    const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+    progressBar.style.width = pct + '%';
+  }
+
+  // ── IntersectionObserver for reveal ──
+  const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Update dots
+        const idx = Array.from(slides).indexOf(entry.target);
+        if (idx >= 0) {
+          currentSlide = idx;
+          dots.forEach(function(d, i) {
+            d.classList.toggle('active', i === idx);
+          });
+        }
+        // Animate counters
+        if (entry.target.id === 'slide-5') {
+          animateCounters(entry.target);
+          animateProgressBars(entry.target);
+        }
+      }
+    });
+  }, { threshold: 0.5 });
+
+  slides.forEach(function(s) { observer.observe(s); });
+
+  // ── Dot click navigation ──
+  dots.forEach(function(dot) {
+    dot.addEventListener('click', function() {
+      const idx = parseInt(this.getAttribute('data-slide'));
+      slides[idx].scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // ── Keyboard navigation ──
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      if (currentSlide < slides.length - 1) {
+        slides[currentSlide + 1].scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      if (currentSlide > 0) {
+        slides[currentSlide - 1].scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+    if (e.key === 'Home') {
+      e.preventDefault();
+      slides[0].scrollIntoView({ behavior: 'smooth' });
+    }
+    if (e.key === 'End') {
+      e.preventDefault();
+      slides[slides.length - 1].scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+
+  // ── Counter Animation ──
+  let countersAnimated = false;
+  function animateCounters(slide) {
+    if (countersAnimated) return;
+    countersAnimated = true;
+    const counters = slide.querySelectorAll('.stat-value[data-target]');
+    counters.forEach(function(el) {
+      const target = parseFloat(el.getAttribute('data-target'));
+      const suffix = el.getAttribute('data-suffix') || '';
+      const decimals = parseInt(el.getAttribute('data-decimals') || '0');
+      const duration = 1500;
+      const start = performance.now();
+
+      function tick(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = target * eased;
+        el.textContent = (decimals > 0 ? current.toFixed(decimals) : Math.floor(current)) + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function animateProgressBars(slide) {
+    const bars = slide.querySelectorAll('.progress-bar-fill[data-width]');
+    setTimeout(function() {
+      bars.forEach(function(bar) {
+        bar.style.width = bar.getAttribute('data-width') + '%';
+      });
+    }, 300);
+  }
+
+  // ── Initial state ──
+  updateProgress();
+  // Mark first slide visible immediately
+  slides[0].classList.add('visible');
+})();
+</script>
+</body>
+</html>
